@@ -88,6 +88,10 @@ public class ApiClient
     public async Task<List<Visita>> GetMisVisitasAsync()
         => (await EnviarAsync<Paginado<Visita>>(HttpMethod.Get, "visitas?por_pagina=50", null)).Data;
 
+    /// <summary>Agenda del asesor: sus citas programadas (observación del jurado).</summary>
+    public async Task<List<Visita>> GetCitasAsync()
+        => (await EnviarAsync<Paginado<Visita>>(HttpMethod.Get, "visitas?estado=programada&por_pagina=100", null)).Data;
+
     /// <summary>Sprint 5 (CU-M03): catálogo con el stock personal del asesor.</summary>
     public Task<List<Producto>> GetInventarioAsync()
         => EnviarAsync<List<Producto>>(HttpMethod.Get, "inventario", null);

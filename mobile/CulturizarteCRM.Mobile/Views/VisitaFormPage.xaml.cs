@@ -15,14 +15,11 @@ public partial class VisitaFormPage : ContentPage
     private static readonly string[] Niveles = ["bajo", "medio", "alto"];
     private static readonly string[] Estados = ["prospecto", "interesado", "adoptado", "desertado"];
 
-    /// <summary>Igual que Visita::MAX_DIAS_FUTURO en el servidor.</summary>
-    private const int MaxDiasFuturo = 365;
 
     private readonly SincronizacionService _sync;
     private readonly ObservableCollection<NuevaMuestra> _muestras = new();
     private List<Producto> _productos = new();
-    private bool _fechaEditada;
-    private bool _ajustandoFecha;
+    private Visita? _cita;
     private bool _cargado;
 
     public VisitaFormPage(SincronizacionService sync)
@@ -36,18 +33,13 @@ public partial class VisitaFormPage : ContentPage
         EstadoPicker.SelectedIndex = 0;
 
         BindableLayout.SetItemsSource(MuestrasLista, _muestras);
-        PonerFechaActual();
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
 
-        // Mientras el asesor no cambie la fecha, se muestra la hora actual.
-        if (!_fechaEditada)
-        {
-            PonerFechaActual();
-        }
+        FechaLabel.Text = DateTime.Now.ToString("dd/MM/yyyy HH:mm");
 
         if (_cargado)
         {
@@ -62,6 +54,7 @@ public partial class VisitaFormPage : ContentPage
             _productos = await _sync.GetInventarioAsync();
             InstitucionPicker.ItemsSource = instituciones;
             _cargado = instituciones.Count > 0;
+            AplicarCita(instituciones);
 
             if (instituciones.Count == 0)
             {
@@ -74,44 +67,33 @@ public partial class VisitaFormPage : ContentPage
         }
     }
 
-    // --- Fecha y hora (observación del jurado: solo hacia adelante) ---
-
-    private void PonerFechaActual()
+    /// <summary>
+    /// Visita de una cita de la agenda: fija la institución y el docente, y al guardar
+    /// la cita pasa a realizada (mismo identificador).
+    /// </summary>
+    private void AplicarCita(List<Institucion> instituciones)
     {
-        _ajustandoFecha = true;
-        var ahora = DateTime.Now;
-        FechaPicker.MinimumDate = ahora.Date;
-        FechaPicker.MaximumDate = ahora.Date.AddDays(MaxDiasFuturo);
-        FechaPicker.Date = ahora.Date;
-        HoraPicker.Time = new TimeSpan(ahora.Hour, ahora.Minute, 0);
-        _ajustandoFecha = false;
-    }
-
-    private DateTime FechaElegida => FechaPicker.Date.Date.Add(HoraPicker.Time);
-
-    private void OnFechaCambiada(object? sender, DateChangedEventArgs e) => MarcarFechaEditada();
-
-    private void OnHoraCambiada(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(TimePicker.Time))
-        {
-            MarcarFechaEditada();
-        }
-    }
-
-    private void MarcarFechaEditada()
-    {
-        if (_ajustandoFecha)
+        _cita = _sync.CitaSeleccionada;
+        _sync.CitaSeleccionada = null;
+        if (_cita is null)
         {
             return;
         }
 
-        _fechaEditada = true;
-        var anterior = FechaElegida < DateTime.Now.AddMinutes(-1);
-        FechaAyudaLabel.Text = anterior
-            ? "La fecha y hora no pueden ser anteriores a este momento."
-            : "Solo se permiten la fecha y hora actuales o posteriores.";
-        FechaAyudaLabel.TextColor = anterior ? Color.FromArgb("#B91C1C") : (Color)Application.Current!.Resources["TextoSuave"];
+        var institucion = instituciones.FirstOrDefault(i => i.Id == _cita.InstitucionId);
+        if (institucion is null)
+        {
+            MostrarError("La institución de esta cita ya no está activa.");
+            return;
+        }
+
+        InstitucionPicker.SelectedItem = institucion;
+        DocentePicker.SelectedItem = institucion.Docentes.FirstOrDefault(d => d.Id == _cita.DocenteId);
+        InstitucionPicker.IsEnabled = false;
+        DocentePicker.IsEnabled = false;
+        CitaLabel.Text = $"Cita programada para el {_cita.FechaTexto}";
+        CitaLabel.IsVisible = true;
+        Title = "Registrar visita de la cita";
     }
 
     private void OnInstitucionCambiada(object? sender, EventArgs e)
@@ -234,20 +216,14 @@ public partial class VisitaFormPage : ContentPage
             return;
         }
 
-        // Si el asesor no tocó la fecha se usa la hora del registro; si la cambió,
-        // no puede quedar en el pasado (se permite 1 minuto por el llenado).
-        var fecha = _fechaEditada ? FechaElegida : DateTime.Now;
-        if (fecha < DateTime.Now.AddMinutes(-1))
-        {
-            MostrarError("La fecha y hora de la visita no pueden ser anteriores a este momento.");
-            return;
-        }
-
         var visita = new NuevaVisita
         {
+            // Desde una cita se reutiliza su identificador para que pase a realizada.
+            UuidOffline = _cita?.UuidOffline ?? Guid.NewGuid().ToString(),
+            Estado = "realizada",
             InstitucionId = institucion.Id,
             DocenteId = docente.Id,
-            FechaVisita = new DateTimeOffset(fecha),
+            FechaVisita = DateTimeOffset.Now,
             NivelInteres = Niveles[Math.Max(InteresPicker.SelectedIndex, 0)],
             EstadoAdopcion = Estados[Math.Max(EstadoPicker.SelectedIndex, 0)],
             Acuerdos = Limpiar(AcuerdosEditor.Text),

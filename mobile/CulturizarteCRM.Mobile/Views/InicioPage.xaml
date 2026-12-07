@@ -60,7 +60,7 @@
                             <Label Text="✓" FontSize="26" TextColor="#94A3B8"
                                    HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
-                        <Label Text="Visitas registradas hoy" FontSize="14" TextColor="{StaticResource TextoSuave}"
+                        <Label Text="Citas para hoy" FontSize="14" TextColor="{StaticResource TextoSuave}"
                                HorizontalOptions="Center" />
                         <Label x:Name="VisitasHoyLabel" Text="—" FontSize="34" FontAttributes="Bold"
                                TextColor="{StaticResource TextoFuerte}" HorizontalOptions="Center" />
@@ -69,7 +69,7 @@
                             <Label x:Name="EstadoLabel" Text="Conectando con el servidor…" FontSize="13"
                                    TextColor="{StaticResource Exito}" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
                         </Border>
-                        <Button Text="+  Nueva visita" Clicked="OnNuevaVisitaClicked" HeightRequest="54" FontSize="16" />
+                        <Button Text="Ver mi agenda" Clicked="OnAgendaClicked" HeightRequest="54" FontSize="16" />
                     </VerticalStackLayout>
                 </Border>
 
@@ -103,7 +103,7 @@
                 <!-- Accesos rápidos -->
                 <Border Style="{StaticResource Tarjeta}" Padding="16">
                     <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnNuevaVisitaClicked" />
+                        <TapGestureRecognizer Tapped="OnProgramarCitaClicked" />
                     </Border.GestureRecognizers>
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
                         <Border WidthRequest="44" HeightRequest="44" StrokeShape="RoundRectangle 12"
@@ -112,8 +112,8 @@
                                    HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
                         <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
-                            <Label Text="Nueva Visita B2B" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource TextoFuerte}" />
-                            <Label Text="Registrar visita a colegio y docente" FontSize="12" TextColor="{StaticResource TextoSuave}" />
+                            <Label Text="Programar cita" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource TextoFuerte}" />
+                            <Label Text="Agendar una visita a un colegio y docente" FontSize="12" TextColor="{StaticResource TextoSuave}" />
                         </VerticalStackLayout>
                         <Label Grid.Column="2" Text="›" FontSize="26" TextColor="#94A3B8" VerticalOptions="Center" />
                     </Grid>
@@ -132,6 +132,24 @@
                         <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
                             <Label Text="Mis visitas" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource TextoFuerte}" />
                             <Label Text="Historial de visitas registradas" FontSize="12" TextColor="{StaticResource TextoSuave}" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="2" Text="›" FontSize="26" TextColor="#94A3B8" VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource Tarjeta}" Padding="16">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnNuevaVisitaClicked" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                        <Border WidthRequest="44" HeightRequest="44" StrokeShape="RoundRectangle 12"
+                                BackgroundColor="#F1F5F9" StrokeThickness="0">
+                            <Label Text="✎" FontSize="20" TextColor="#475569"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                            <Label Text="Registrar visita sin cita" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource TextoFuerte}" />
+                            <Label Text="Visita que no estaba agendada" FontSize="12" TextColor="{StaticResource TextoSuave}" />
                         </VerticalStackLayout>
                         <Label Grid.Column="2" Text="›" FontSize="26" TextColor="#94A3B8" VerticalOptions="Center" />
                     </Grid>

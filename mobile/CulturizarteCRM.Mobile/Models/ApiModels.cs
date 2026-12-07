@@ -50,8 +50,12 @@ public class Visita
     [JsonPropertyName("id")] public int Id { get; set; }
     [JsonPropertyName("uuid_offline")] public string UuidOffline { get; set; } = "";
     [JsonPropertyName("fecha_visita")] public DateTimeOffset FechaVisita { get; set; }
-    [JsonPropertyName("nivel_interes")] public string NivelInteres { get; set; } = "";
-    [JsonPropertyName("estado_adopcion")] public string EstadoAdopcion { get; set; } = "";
+    [JsonPropertyName("nivel_interes")] public string? NivelInteres { get; set; }
+    [JsonPropertyName("estado_adopcion")] public string? EstadoAdopcion { get; set; }
+    /// <summary>Seguimiento (observación del jurado): programada, realizada o cancelada.</summary>
+    [JsonPropertyName("estado")] public string Estado { get; set; } = "realizada";
+    [JsonPropertyName("institucion_id")] public int InstitucionId { get; set; }
+    [JsonPropertyName("docente_id")] public int DocenteId { get; set; }
     [JsonPropertyName("acuerdos")] public string? Acuerdos { get; set; }
     [JsonPropertyName("observaciones")] public string? Observaciones { get; set; }
     [JsonPropertyName("institucion")] public Institucion? Institucion { get; set; }
@@ -59,8 +63,17 @@ public class Visita
     [JsonPropertyName("total_muestras")] public int? TotalMuestras { get; set; }
 
     public string Titulo => Institucion?.Nombre ?? "Institución";
-    public string Detalle => $"{Docente?.NombreCompleto} · Interés {NivelInteres} · {EstadoAdopcion}"
-        + (TotalMuestras > 0 ? $" · {TotalMuestras} muestra(s)" : "");
+    public bool EsCita => Estado == "programada";
+    public bool Vencida => EsCita && FechaVisita < DateTimeOffset.Now;
+    public string EstadoTexto => Vencida ? "Vencida" : Estado switch
+    {
+        "programada" => "Programada",
+        "cancelada" => "Cancelada",
+        _ => "Realizada",
+    };
+    public string Detalle => Estado == "realizada"
+        ? $"{Docente?.NombreCompleto} · Interés {NivelInteres} · {EstadoAdopcion}" + (TotalMuestras > 0 ? $" · {TotalMuestras} muestra(s)" : "")
+        : $"{Docente?.NombreCompleto} · {EstadoTexto}";
     public string FechaTexto => FechaVisita.ToLocalTime().ToString("dd/MM/yyyy HH:mm");
 }
 
@@ -120,6 +133,9 @@ public class NuevaMuestra
 public class NuevaVisita
 {
     [JsonPropertyName("uuid_offline")] public string UuidOffline { get; set; } = Guid.NewGuid().ToString();
+    /// <summary>programada = agendar cita; realizada = registrar lo ocurrido; cancelada = cancelar cita.</summary>
+    [JsonPropertyName("estado")] public string Estado { get; set; } = "realizada";
+    [JsonPropertyName("motivo_cancelacion"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? MotivoCancelacion { get; set; }
     [JsonPropertyName("institucion_id")] public int InstitucionId { get; set; }
     [JsonPropertyName("docente_id")] public int DocenteId { get; set; }
     [JsonPropertyName("fecha_visita")] public DateTimeOffset FechaVisita { get; set; }

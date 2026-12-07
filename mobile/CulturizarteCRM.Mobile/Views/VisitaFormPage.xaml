@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="CulturizarteCRM.Mobile.Views.VisitaFormPage"
              BackgroundColor="{StaticResource Fondo}"
-             Title="Nueva Visita B2B">
+             Title="Registrar visita">
 
     <ContentPage.Resources>
         <Style x:Key="Tarjeta" TargetType="Border">
@@ -32,6 +32,8 @@
                 <Border Style="{StaticResource Tarjeta}">
                     <VerticalStackLayout Spacing="4">
                         <Label Text="PASO 1 · INSTITUCIÓN Y DOCENTE" Style="{StaticResource Paso}" />
+                        <!-- Si viene de una cita de la agenda, la institución y el docente ya están fijados. -->
+                        <Label x:Name="CitaLabel" IsVisible="False" FontSize="13" TextColor="#1D4ED8" />
                         <Label Text="Institución *" Style="{StaticResource Etiqueta}" />
                         <Picker x:Name="InstitucionPicker" Title="Selecciona la institución"
                                 ItemDisplayBinding="{Binding Descripcion}"
@@ -49,14 +51,14 @@
                 <Border Style="{StaticResource Tarjeta}">
                     <VerticalStackLayout Spacing="4">
                         <Label Text="PASO 2 · REGISTRO DE ACUERDOS" Style="{StaticResource Paso}" />
-                        <!-- Observación del jurado: la visita se registra con la fecha y hora actual (no editable). -->
-                        <!-- Observación del jurado: se puede elegir fecha y hora, pero nunca anteriores al registro. -->
-                        <Label Text="Fecha y hora *" Style="{StaticResource Etiqueta}" />
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                            <DatePicker x:Name="FechaPicker" Format="dd/MM/yyyy" DateSelected="OnFechaCambiada" />
-                            <TimePicker x:Name="HoraPicker" Grid.Column="1" Format="HH:mm" PropertyChanged="OnHoraCambiada" />
-                        </Grid>
-                        <Label x:Name="FechaAyudaLabel" Text="Solo se permiten la fecha y hora actuales o posteriores." FontSize="11" TextColor="{StaticResource TextoSuave}" />
+                        <!-- Observación del jurado: aquí se registra lo que ya ocurrió, con la hora actual.
+                             Las fechas futuras se eligen al programar una cita. -->
+                        <Label Text="Fecha y hora" Style="{StaticResource Etiqueta}" />
+                        <Border BackgroundColor="{StaticResource Fondo}" Stroke="{StaticResource Borde}"
+                                StrokeShape="RoundRectangle 10" Padding="12,10">
+                            <Label x:Name="FechaLabel" FontSize="15" TextColor="{StaticResource TextoFuerte}" />
+                        </Border>
+                        <Label Text="Se registra con la hora actual. Para una visita futura usa «Programar cita»." FontSize="11" TextColor="{StaticResource TextoSuave}" />
                         <Label Text="Nivel de interés *" Style="{StaticResource Etiqueta}" />
                         <Picker x:Name="InteresPicker" Title="Nivel de interés" />
                         <Label Text="Estado del docente frente a la adopción *" Style="{StaticResource Etiqueta}" />

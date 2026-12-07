@@ -86,6 +86,8 @@ public class SincronizacionService
             if (await _local.ContarPendientesAsync() == 0)
             {
                 await _local.GuardarInventarioAsync(await _api.GetInventarioAsync());
+                // La agenda del servidor incluye las citas que agendó el administrador.
+                await _local.GuardarCitasAsync(await _api.GetCitasAsync());
             }
 
             Cambio?.Invoke(this, EventArgs.Empty);
@@ -98,19 +100,67 @@ public class SincronizacionService
         }
     }
 
+    // --- Agenda de citas (observación del jurado) ---
+
+    /// <summary>Citas programadas del asesor; funciona sin conexión con la última descarga.</summary>
+    public async Task<List<Visita>> GetCitasAsync()
+    {
+        var citas = await _local.GetCitasAsync();
+        if (citas.Count == 0 && HayConexion)
+        {
+            await DescargarCatalogoAsync();
+            citas = await _local.GetCitasAsync();
+        }
+
+        // Primero las vencidas, luego la más próxima.
+        return citas.OrderByDescending(c => c.Vencida).ThenBy(c => c.FechaVisita).ToList();
+    }
+
+    /// <summary>Cita elegida en la agenda para registrar su visita en el formulario.</summary>
+    public Visita? CitaSeleccionada { get; set; }
+
     // --- Registro de visitas (RF-01) ---
 
-    /// <summary>Guarda la visita en el teléfono y, si hay conexión, la envía en segundo plano.</summary>
+    /// <summary>
+    /// Guarda en el teléfono una cita nueva, la visita realizada o la cancelación de
+    /// una cita y, si hay conexión, la envía en segundo plano.
+    /// </summary>
     public async Task GuardarVisitaAsync(NuevaVisita visita, Institucion institucion, Docente docente)
     {
         visita.CapturadaOffline = !HayConexion;
         var muestras = visita.Muestras.Count > 0 ? $" · {visita.Muestras.Sum(m => m.Cantidad)} muestra(s)" : "";
+        var detalle = visita.Estado switch
+        {
+            "programada" => $"{docente.NombreCompleto} · Cita para el {visita.FechaVisita.LocalDateTime:dd/MM/yyyy HH:mm}",
+            "cancelada" => $"{docente.NombreCompleto} · Cita cancelada: {visita.MotivoCancelacion}",
+            _ => $"{docente.NombreCompleto} · Interés {visita.NivelInteres} · {visita.EstadoAdopcion}{muestras}",
+        };
 
-        await _local.GuardarVisitaAsync(
-            visita,
-            institucion.Nombre,
-            $"{docente.NombreCompleto} · Interés {visita.NivelInteres} · {visita.EstadoAdopcion}{muestras}");
-        await _local.DescontarStockAsync(visita.Muestras);
+        await _local.GuardarVisitaAsync(visita, institucion.Nombre, detalle);
+
+        if (visita.Estado == "programada")
+        {
+            // La cita aparece en la agenda aunque no haya conexión.
+            await _local.AgregarCitaAsync(new Visita
+            {
+                UuidOffline = visita.UuidOffline,
+                Estado = "programada",
+                FechaVisita = visita.FechaVisita,
+                InstitucionId = institucion.Id,
+                DocenteId = docente.Id,
+                Institucion = institucion,
+                Docente = docente,
+            });
+        }
+        else
+        {
+            await _local.QuitarCitaAsync(visita.UuidOffline);
+            if (visita.Estado == "realizada")
+            {
+                await _local.DescontarStockAsync(visita.Muestras);
+            }
+        }
+
         Cambio?.Invoke(this, EventArgs.Empty);
 
         // No bloquea la pantalla: el envío sigue en segundo plano.

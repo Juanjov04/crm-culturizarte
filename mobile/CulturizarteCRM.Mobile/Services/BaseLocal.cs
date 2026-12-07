@@ -48,6 +48,7 @@ public class BaseLocal
 {
     private const string ClaveInstituciones = "instituciones";
     private const string ClaveInventario = "inventario";
+    private const string ClaveCitas = "citas";
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private readonly SemaphoreSlim _inicio = new(1, 1);
@@ -89,6 +90,30 @@ public class BaseLocal
     public async Task<List<Institucion>> GetInstitucionesAsync() => await LeerAsync<List<Institucion>>(ClaveInstituciones) ?? new();
 
     public async Task<List<Producto>> GetInventarioAsync() => await LeerAsync<List<Producto>>(ClaveInventario) ?? new();
+
+    // --- Agenda de citas (se puede consultar sin conexión) ---
+
+    public Task GuardarCitasAsync(List<Visita> citas) => GuardarAsync(ClaveCitas, citas);
+
+    public async Task<List<Visita>> GetCitasAsync() => await LeerAsync<List<Visita>>(ClaveCitas) ?? new();
+
+    public async Task AgregarCitaAsync(Visita cita)
+    {
+        var citas = await GetCitasAsync();
+        citas.RemoveAll(c => c.UuidOffline == cita.UuidOffline);
+        citas.Add(cita);
+        await GuardarCitasAsync(citas);
+    }
+
+    /// <summary>Quita de la agenda local una cita ya realizada o cancelada en el teléfono.</summary>
+    public async Task QuitarCitaAsync(string uuid)
+    {
+        var citas = await GetCitasAsync();
+        if (citas.RemoveAll(c => c.UuidOffline == uuid) > 0)
+        {
+            await GuardarCitasAsync(citas);
+        }
+    }
 
     public async Task<DateTime?> UltimaDescargaAsync()
         => (await (await DbAsync()).FindAsync<CatalogoLocal>(ClaveInventario))?.ActualizadoEn;

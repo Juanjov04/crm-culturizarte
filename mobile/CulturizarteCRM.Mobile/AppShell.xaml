@@ -20,6 +20,11 @@
             ContentTemplate="{DataTemplate views:InicioPage}"
             Route="inicio" />
         <ShellContent
+            Title="Agenda"
+            Icon="tab_agenda.png"
+            ContentTemplate="{DataTemplate views:AgendaPage}"
+            Route="agenda" />
+        <ShellContent
             Title="Visitas"
             Icon="tab_visitas.png"
             ContentTemplate="{DataTemplate views:VisitasPage}"

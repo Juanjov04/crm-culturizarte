@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="CulturizarteCRM.Mobile.Views.ProgramarCitaPage"
+             BackgroundColor="{StaticResource Fondo}"
+             Title="Programar cita">
+
+    <ContentPage.Resources>
+        <Style x:Key="Etiqueta" TargetType="Label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextColor" Value="{StaticResource TextoSuave}" />
+            <Setter Property="Margin" Value="0,6,0,0" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView>
+            <VerticalStackLayout Padding="18" Spacing="14">
+                <Border BackgroundColor="White" Stroke="{StaticResource Borde}" StrokeShape="RoundRectangle 18" Padding="16">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="NUEVA CITA" FontSize="12" FontAttributes="Bold" CharacterSpacing="1.2" TextColor="{StaticResource Primary}" />
+                        <Label Text="La cita queda en tu agenda; al visitar al docente registras lo que ocurrió." FontSize="12" TextColor="{StaticResource TextoSuave}" />
+                        <Label Text="Institución *" Style="{StaticResource Etiqueta}" />
+                        <Picker x:Name="InstitucionPicker" Title="Selecciona la institución"
+                                ItemDisplayBinding="{Binding Descripcion}" SelectedIndexChanged="OnInstitucionCambiada" />
+                        <Label Text="Docente *" Style="{StaticResource Etiqueta}" />
+                        <Picker x:Name="DocentePicker" Title="Selecciona el docente"
+                                ItemDisplayBinding="{Binding Descripcion}" IsEnabled="False" />
+                        <!-- Observación del jurado: una cita nueva no puede tener fecha ni hora anteriores. -->
+                        <Label Text="Fecha y hora *" Style="{StaticResource Etiqueta}" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <DatePicker x:Name="FechaPicker" Format="dd/MM/yyyy" />
+                            <TimePicker x:Name="HoraPicker" Grid.Column="1" Format="HH:mm" />
+                        </Grid>
+                        <Label Text="Solo se permiten la fecha y hora actuales o posteriores." FontSize="11" TextColor="{StaticResource TextoSuave}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Label x:Name="ErrorLabel" TextColor="#B91C1C" IsVisible="False" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Border Grid.Row="1" BackgroundColor="White" Stroke="{StaticResource Borde}" StrokeThickness="1" Padding="18,12,18,18">
+            <Button x:Name="GuardarButton" Text="Agendar cita" Clicked="OnGuardarClicked" HeightRequest="54" FontSize="16" />
+        </Border>
+    </Grid>
+</ContentPage>

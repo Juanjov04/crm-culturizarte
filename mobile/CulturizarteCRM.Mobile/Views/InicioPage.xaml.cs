@@ -62,7 +62,8 @@ public partial class InicioPage : ContentPage
         SyncErrorLabel.Text = _sync.UltimoError;
         SyncErrorLabel.IsVisible = !string.IsNullOrEmpty(_sync.UltimoError);
 
-        VisitasHoyLabel.Text = (await _sync.ContarRegistradasHoyAsync()).ToString();
+        var hoy = DateTime.Today;
+        VisitasHoyLabel.Text = (await _sync.GetCitasAsync()).Count(c => c.FechaVisita.LocalDateTime.Date == hoy).ToString();
 
         var conectado = _sync.HayConexion;
         MostrarEstado(conectado, conectado
@@ -122,6 +123,12 @@ public partial class InicioPage : ContentPage
         EstadoLabel.TextColor = conectado ? verde : rojo;
         EstadoBox.BackgroundColor = conectado ? (Color)Application.Current!.Resources["ExitoFondo"] : Color.FromArgb("#FEF2F2");
     }
+
+    private async void OnAgendaClicked(object? sender, EventArgs e)
+        => await Shell.Current.GoToAsync("//agenda");
+
+    private async void OnProgramarCitaClicked(object? sender, EventArgs e)
+        => await Shell.Current.GoToAsync(nameof(ProgramarCitaPage));
 
     private async void OnNuevaVisitaClicked(object? sender, EventArgs e)
         => await Shell.Current.GoToAsync(nameof(VisitaFormPage));

@@ -27,6 +27,8 @@ public static class MauiProgram
 		builder.Services.AddTransient<VisitaFormPage>();
 		builder.Services.AddTransient<VisitasPage>();
 		builder.Services.AddTransient<InventarioPage>();
+		builder.Services.AddTransient<AgendaPage>();
+		builder.Services.AddTransient<ProgramarCitaPage>();
 
 		// Quita el subrayado nativo de Android en los campos de texto:
 		// en el diseño del prototipo cada campo ya va dentro de su propia caja.

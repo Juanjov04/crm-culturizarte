@@ -10,5 +10,6 @@ public partial class AppShell : Shell
 
 		// Pantalla a la que se navega desde el inicio (las visitas ya son una pestaña).
 		Routing.RegisterRoute(nameof(VisitaFormPage), typeof(VisitaFormPage));
+		Routing.RegisterRoute(nameof(ProgramarCitaPage), typeof(ProgramarCitaPage));
 	}
 }
