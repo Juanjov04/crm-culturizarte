@@ -124,7 +124,7 @@ public partial class VisitaFormPage : ContentPage
         ProductoPicker.SelectedIndex = -1;
         MuestraForm.IsVisible = compatibles.Count > 0;
         MuestrasAyudaLabel.Text = compatibles.Count > 0
-            ? $"Textos de {docente.AreaAsignatura}. Cada muestra descuenta de tu inventario."
+            ? $"Textos de {docente.AreaAsignatura}."
             : $"No hay textos del catálogo para el área {docente.AreaAsignatura}.";
     }
 

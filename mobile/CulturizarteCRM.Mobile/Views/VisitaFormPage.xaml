@@ -34,11 +34,11 @@
                         <Label Text="PASO 1 · INSTITUCIÓN Y DOCENTE" Style="{StaticResource Paso}" />
                         <!-- Si viene de una cita de la agenda, la institución y el docente ya están fijados. -->
                         <Label x:Name="CitaLabel" IsVisible="False" FontSize="13" TextColor="#1D4ED8" />
-                        <Label Text="Institución *" Style="{StaticResource Etiqueta}" />
+                        <Label Text="Institución" Style="{StaticResource Etiqueta}" />
                         <Picker x:Name="InstitucionPicker" Title="Selecciona la institución"
                                 ItemDisplayBinding="{Binding Descripcion}"
                                 SelectedIndexChanged="OnInstitucionCambiada" />
-                        <Label Text="Docente visitado *" Style="{StaticResource Etiqueta}" />
+                        <Label Text="Docente visitado" Style="{StaticResource Etiqueta}" />
                         <Picker x:Name="DocentePicker" Title="Selecciona el docente visitado"
                                 ItemDisplayBinding="{Binding Descripcion}" IsEnabled="False"
                                 SelectedIndexChanged="OnDocenteCambiado" />
@@ -58,14 +58,13 @@
                                 StrokeShape="RoundRectangle 10" Padding="12,10">
                             <Label x:Name="FechaLabel" FontSize="15" TextColor="{StaticResource TextoFuerte}" />
                         </Border>
-                        <Label Text="Se registra con la hora actual. Para una visita futura usa «Programar cita»." FontSize="11" TextColor="{StaticResource TextoSuave}" />
-                        <Label Text="Nivel de interés *" Style="{StaticResource Etiqueta}" />
+                        <Label Text="Nivel de interés" Style="{StaticResource Etiqueta}" />
                         <Picker x:Name="InteresPicker" Title="Nivel de interés" />
-                        <Label Text="Estado del docente frente a la adopción *" Style="{StaticResource Etiqueta}" />
+                        <Label Text="Estado del docente frente a la adopción" Style="{StaticResource Etiqueta}" />
                         <Picker x:Name="EstadoPicker" Title="Estado del docente" />
-                        <Label Text="Acuerdos alcanzados *" Style="{StaticResource Etiqueta}" />
+                        <Label Text="Acuerdos alcanzados" Style="{StaticResource Etiqueta}" />
                         <Editor x:Name="AcuerdosEditor" Placeholder="Ej. Revisará muestras de Lengua 5.º EGB" AutoSize="TextChanges" MinimumHeightRequest="80" MaxLength="2000" />
-                        <Label Text="Observaciones *" Style="{StaticResource Etiqueta}" />
+                        <Label Text="Observaciones" Style="{StaticResource Etiqueta}" />
                         <Editor x:Name="ObservacionesEditor" Placeholder="Observaciones" AutoSize="TextChanges" MinimumHeightRequest="80" MaxLength="2000" />
                     </VerticalStackLayout>
                 </Border>

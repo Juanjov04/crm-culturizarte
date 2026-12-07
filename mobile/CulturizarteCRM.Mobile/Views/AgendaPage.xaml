@@ -11,10 +11,6 @@
 
         <RefreshView Grid.Row="1" x:Name="Refresco" Refreshing="OnRefrescar" RefreshColor="{StaticResource Primary}">
             <CollectionView x:Name="ListaCitas" Margin="16,4" SelectionMode="Single" SelectionChanged="OnCitaSeleccionada">
-                <CollectionView.Header>
-                    <Label Text="Toca una cita para registrar la visita o cancelarla." FontSize="12"
-                           TextColor="{StaticResource TextoSuave}" Margin="2,4" />
-                </CollectionView.Header>
                 <CollectionView.EmptyView>
                     <Label x:Name="VacioLabel" Text="No tienes citas programadas." HorizontalOptions="Center"
                            TextColor="{StaticResource TextoSuave}" Margin="0,40" />

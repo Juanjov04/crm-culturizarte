@@ -19,20 +19,18 @@
                 <Border BackgroundColor="White" Stroke="{StaticResource Borde}" StrokeShape="RoundRectangle 18" Padding="16">
                     <VerticalStackLayout Spacing="4">
                         <Label Text="NUEVA CITA" FontSize="12" FontAttributes="Bold" CharacterSpacing="1.2" TextColor="{StaticResource Primary}" />
-                        <Label Text="La cita queda en tu agenda; al visitar al docente registras lo que ocurrió." FontSize="12" TextColor="{StaticResource TextoSuave}" />
-                        <Label Text="Institución *" Style="{StaticResource Etiqueta}" />
+                        <Label Text="Institución" Style="{StaticResource Etiqueta}" />
                         <Picker x:Name="InstitucionPicker" Title="Selecciona la institución"
                                 ItemDisplayBinding="{Binding Descripcion}" SelectedIndexChanged="OnInstitucionCambiada" />
-                        <Label Text="Docente *" Style="{StaticResource Etiqueta}" />
+                        <Label Text="Docente" Style="{StaticResource Etiqueta}" />
                         <Picker x:Name="DocentePicker" Title="Selecciona el docente"
                                 ItemDisplayBinding="{Binding Descripcion}" IsEnabled="False" />
                         <!-- Observación del jurado: una cita nueva no puede tener fecha ni hora anteriores. -->
-                        <Label Text="Fecha y hora *" Style="{StaticResource Etiqueta}" />
+                        <Label Text="Fecha y hora" Style="{StaticResource Etiqueta}" />
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                             <DatePicker x:Name="FechaPicker" Format="dd/MM/yyyy" />
                             <TimePicker x:Name="HoraPicker" Grid.Column="1" Format="HH:mm" />
                         </Grid>
-                        <Label Text="Solo se permiten la fecha y hora actuales o posteriores." FontSize="11" TextColor="{StaticResource TextoSuave}" />
                     </VerticalStackLayout>
                 </Border>
                 <Label x:Name="ErrorLabel" TextColor="#B91C1C" IsVisible="False" />

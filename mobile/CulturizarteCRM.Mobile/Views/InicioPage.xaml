@@ -46,20 +46,13 @@
                         </LinearGradientBrush>
                     </Border.Background>
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="ASESOR DE CAMPO" FontSize="12" CharacterSpacing="1.5" TextColor="#FECACA" />
                         <Label x:Name="SaludoLabel" FontSize="22" FontAttributes="Bold" TextColor="White" />
-                        <Label Text="Registra tus visitas a colegios y docentes." FontSize="13" TextColor="#FEE2E2" />
                     </VerticalStackLayout>
                 </Border>
 
                 <!-- Resumen del día -->
                 <Border Style="{StaticResource Tarjeta}" Padding="20">
                     <VerticalStackLayout Spacing="10">
-                        <Border WidthRequest="60" HeightRequest="60" StrokeShape="RoundRectangle 30"
-                                BackgroundColor="{StaticResource Fondo}" StrokeThickness="0" HorizontalOptions="Center">
-                            <Label Text="✓" FontSize="26" TextColor="#94A3B8"
-                                   HorizontalOptions="Center" VerticalOptions="Center" />
-                        </Border>
                         <Label Text="Citas para hoy" FontSize="14" TextColor="{StaticResource TextoSuave}"
                                HorizontalOptions="Center" />
                         <Label x:Name="VisitasHoyLabel" Text="—" FontSize="34" FontAttributes="Bold"
@@ -121,24 +114,6 @@
 
                 <Border Style="{StaticResource Tarjeta}" Padding="16">
                     <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnMisVisitasClicked" />
-                    </Border.GestureRecognizers>
-                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
-                        <Border WidthRequest="44" HeightRequest="44" StrokeShape="RoundRectangle 12"
-                                BackgroundColor="#F1F5F9" StrokeThickness="0">
-                            <Label Text="≡" FontSize="22" TextColor="#475569"
-                                   HorizontalOptions="Center" VerticalOptions="Center" />
-                        </Border>
-                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
-                            <Label Text="Mis visitas" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource TextoFuerte}" />
-                            <Label Text="Historial de visitas registradas" FontSize="12" TextColor="{StaticResource TextoSuave}" />
-                        </VerticalStackLayout>
-                        <Label Grid.Column="2" Text="›" FontSize="26" TextColor="#94A3B8" VerticalOptions="Center" />
-                    </Grid>
-                </Border>
-
-                <Border Style="{StaticResource Tarjeta}" Padding="16">
-                    <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnNuevaVisitaClicked" />
                     </Border.GestureRecognizers>
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
@@ -155,24 +130,6 @@
                     </Grid>
                 </Border>
 
-                <!-- Sprint 5 (CU-M03): consultar inventario disponible -->
-                <Border Style="{StaticResource Tarjeta}" Padding="16">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnInventarioClicked" />
-                    </Border.GestureRecognizers>
-                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
-                        <Border WidthRequest="44" HeightRequest="44" StrokeShape="RoundRectangle 12"
-                                BackgroundColor="{StaticResource ExitoFondo}" StrokeThickness="0">
-                            <Label Text="▤" FontSize="22" TextColor="{StaticResource Exito}"
-                                   HorizontalOptions="Center" VerticalOptions="Center" />
-                        </Border>
-                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
-                            <Label Text="Mi inventario" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource TextoFuerte}" />
-                            <Label Text="Muestras disponibles y stock en bodega" FontSize="12" TextColor="{StaticResource TextoSuave}" />
-                        </VerticalStackLayout>
-                        <Label Grid.Column="2" Text="›" FontSize="26" TextColor="#94A3B8" VerticalOptions="Center" />
-                    </Grid>
-                </Border>
             </VerticalStackLayout>
         </ScrollView>
     </Grid>
