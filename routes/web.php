@@ -45,6 +45,9 @@ Route::middleware(['auth', 'verified', 'role:Administrador|Gerente'])->prefix('i
 
 Route::middleware(['auth', 'verified', 'role:Administrador|Asesor'])->group(function () {
     Route::resource('visitas', VisitaController::class)->only(['create', 'store']);
+    // Observación del jurado (TITA2): agendar citas y cancelarlas.
+    Route::get('visitas/agendar', [VisitaController::class, 'agendar'])->name('visitas.agendar');
+    Route::post('visitas/{visita}/cancelar', [VisitaController::class, 'cancelar'])->name('visitas.cancelar');
 
     // Sprint 5: inventario de muestras (el asesor ve el suyo; el administrador, el de todos).
     Route::get('inventario', [InventarioController::class, 'index'])->name('inventario.index');

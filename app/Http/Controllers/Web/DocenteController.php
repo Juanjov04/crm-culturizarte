@@ -2,12 +2,17 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Actions\RegistrarVisita;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DocenteRequest;
 use App\Models\Docente;
 use App\Models\Institucion;
+use App\Models\User;
+use App\Models\Visita;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
@@ -47,16 +52,34 @@ class DocenteController extends Controller
         return view('docentes.create', [
             'docente' => $docente,
             'instituciones' => $this->institucionesActivas(),
+            'asesores' => User::role('Asesor')->orderBy('name')->get(['id', 'name']),
         ]);
     }
 
-    public function store(DocenteRequest $request): RedirectResponse
+    public function store(DocenteRequest $request, RegistrarVisita $registrar): RedirectResponse
     {
-        $docente = Docente::create($request->validated());
+        $datos = $request->validated();
+        $asesor = User::findOrFail($datos['asesor_id']);
+
+        // El docente y su primera cita se guardan juntos.
+        $docente = DB::transaction(function () use ($datos, $asesor, $registrar, $request) {
+            $docente = Docente::create(collect($datos)->except(['asesor_id', 'fecha_cita'])->all());
+
+            $registrar($asesor, [
+                'estado' => Visita::PROGRAMADA,
+                'institucion_id' => $docente->institucion_id,
+                'docente_id' => $docente->id,
+                'fecha_visita' => $datos['fecha_cita'],
+            ], 'web', $request->user());
+
+            return $docente;
+        });
+
+        $fecha = Carbon::parse($datos['fecha_cita'])->format('d/m/Y H:i');
 
         return redirect()
             ->route('instituciones.show', $docente->institucion_id)
-            ->with('status', "Docente {$docente->nombre_completo} registrado correctamente.");
+            ->with('status', "Docente {$docente->nombre_completo} registrado. Se agendó su primera cita con {$asesor->name} para el {$fecha}.");
     }
 
     /**

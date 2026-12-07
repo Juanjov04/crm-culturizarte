@@ -70,6 +70,19 @@ const constructores = {
         options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: ejeEntero, y: { grid: { display: false } } } },
     }),
 
+    // Dashboard (observación del jurado): citas planificadas frente a concretadas por mes.
+    planVsReal: (d) => ({
+        type: 'bar',
+        data: {
+            labels: Object.keys(d),
+            datasets: [
+                { label: 'Planificadas', data: Object.values(d).map((m) => m.planificadas), backgroundColor: COLORES.gris, borderRadius: 6 },
+                { label: 'Concretadas', data: Object.values(d).map((m) => m.concretadas), backgroundColor: COLORES.verde, borderRadius: 6 },
+            ],
+        },
+        options: { plugins: { legend: { position: 'bottom' } }, scales: { y: ejeEntero, x: { grid: { display: false } } } },
+    }),
+
     anual: (d) => ({
         type: 'bar',
         data: {

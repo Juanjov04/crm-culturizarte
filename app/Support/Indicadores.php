@@ -63,7 +63,9 @@ class Indicadores
     /** Visitas hasta la fecha final con los filtros de zona y asesor (sin fecha inicial). */
     private function visitasHastaFin()
     {
+        // Los indicadores comerciales se calculan sobre visitas realizadas (no sobre citas).
         return Visita::query()
+            ->realizadas()
             ->where('fecha_visita', '<=', $this->hasta)
             ->when($this->asesorId, fn ($q) => $q->where('user_id', $this->asesorId))
             ->when($this->provincia, fn ($q) => $q->whereHas('institucion', fn ($i) => $i->where('provincia', $this->provincia)));
@@ -80,7 +82,8 @@ class Indicadores
     {
         return MuestraEntregada::query()
             ->whereHas('visita', function ($v) {
-                $v->whereBetween('fecha_visita', [$this->desde, $this->hasta])
+                $v->realizadas()
+                    ->whereBetween('fecha_visita', [$this->desde, $this->hasta])
                     ->when($this->asesorId, fn ($q) => $q->where('user_id', $this->asesorId))
                     ->when($this->provincia, fn ($q) => $q->whereHas('institucion', fn ($i) => $i->where('provincia', $this->provincia)));
             })

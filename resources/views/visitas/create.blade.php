@@ -13,7 +13,8 @@
 
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-xl font-bold text-slate-900">Registrar visita comercial</h2>
+        <h2 class="text-xl font-bold text-slate-900">{{ $cita ? 'Registrar la visita de la cita' : 'Registrar visita realizada' }}</h2>
+        <p class="text-sm text-slate-500">Anota lo que ocurrió en la visita. Para agendar una visita futura usa «Agendar cita».</p>
     </x-slot>
 
     <div>
@@ -22,8 +23,8 @@
                 x-data="{
                     catalogo: @js($catalogo),
                     productos: @js($productos),
-                    institucion: '{{ old('institucion_id') }}',
-                    docente: '{{ old('docente_id') }}',
+                    institucion: '{{ old('institucion_id', $cita?->institucion_id) }}',
+                    docente: '{{ old('docente_id', $cita?->docente_id) }}',
                     muestras: @js($muestrasPrevias),
                     get docentes() { return this.catalogo[this.institucion] ?? []; },
                     get areaDocente() { return (this.docentes.find(d => String(d.id) === String(this.docente)) ?? {}).area ?? null; },
@@ -32,9 +33,22 @@
                     agregar() { this.muestras.push({ producto_id: '', cantidad: 1 }); },
                 }">
                 @csrf
+                <input type="hidden" name="estado" value="realizada">
 
                 <fieldset class="space-y-4">
                     <legend class="text-xs font-bold uppercase tracking-wider text-brand-600">1. Institución y docente</legend>
+
+                    @if ($cita)
+                        {{-- La cita ya fija la institución y el docente: solo se registra lo ocurrido. --}}
+                        <input type="hidden" name="uuid_offline" value="{{ $cita->uuid_offline }}">
+                        <input type="hidden" name="institucion_id" value="{{ $cita->institucion_id }}">
+                        <input type="hidden" name="docente_id" value="{{ $cita->docente_id }}">
+                        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
+                            <p class="font-semibold text-slate-900">{{ $cita->institucion->nombre }}</p>
+                            <p class="text-slate-600">{{ $cita->docente->nombre_completo }} — {{ $cita->docente->area_asignatura }}</p>
+                            <p class="mt-1 text-xs text-slate-500">Cita programada para el {{ $cita->fecha_visita->format('d/m/Y H:i') }}</p>
+                        </div>
+                    @else
 
                     <div>
                         <x-input-label for="institucion_id" value="Institución *" />
@@ -59,6 +73,7 @@
                         </select>
                         <x-input-error :messages="$errors->get('docente_id')" class="mt-2" />
                     </div>
+                    @endif
                 </fieldset>
 
                 <fieldset class="space-y-4">

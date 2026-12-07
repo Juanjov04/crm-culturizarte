@@ -81,6 +81,7 @@ class VisitaWebTest extends CrmTestCase
         $this->actingAs($this->usuarioConRol('Administrador'))
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Colegios activos');
+            ->assertSee('Planificadas del mes')
+            ->assertSee('Cumplimiento por asesor');
     }
 }

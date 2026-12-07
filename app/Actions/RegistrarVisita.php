@@ -13,59 +13,123 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Registra una visita comercial (Sprint 4, RF-01) con las muestras
- * entregadas al docente (Sprint 5, RF-03).
+ * Gestiona el ciclo de una visita comercial (RF-01, RF-03), separando la cita
+ * de la visita realizada (observación del jurado, TITA2):
  *
- * Si el dispositivo envía un uuid_offline que ya existe para el mismo asesor,
- * devuelve la visita existente en lugar de duplicarla (y no vuelve a
- * descontar stock). Así un reintento de la sincronización offline (Sprint 6) es seguro.
+ *  - estado "programada": agenda una cita con un docente (fecha futura).
+ *  - estado "realizada": registra lo que ocurrió en la visita. Si el uuid_offline
+ *    es el de una cita del asesor, esa cita pasa a realizada; si no, se registra
+ *    una visita sin cita previa.
+ *  - estado "cancelada": cancela una cita pendiente indicando el motivo.
+ *
+ * Reenviar el mismo paquete (reintento de la sincronización offline) no duplica
+ * visitas ni vuelve a descontar stock.
  */
 class RegistrarVisita
 {
     /**
-     * @return array{0: Visita, 1: bool} La visita y si fue creada ahora.
+     * @return array{0: Visita, 1: bool} La visita y si hubo cambios ahora.
      */
-    public function __invoke(User $asesor, array $datos, string $origen): array
+    public function __invoke(User $asesor, array $datos, string $origen, ?User $creadaPor = null): array
     {
+        $estado = $datos['estado'] ?? Visita::REALIZADA;
         $uuid = $datos['uuid_offline'] ?? (string) Str::uuid();
 
         $existente = Visita::where('uuid_offline', $uuid)->first();
         if ($existente) {
             abort_unless($existente->user_id === $asesor->id, 409, 'El identificador de la visita ya está en uso.');
 
-            return [$existente, false];
+            // Una cita pendiente pasa a realizada o cancelada; cualquier otro caso es un reenvío.
+            if (! $existente->esProgramada() || $estado === Visita::PROGRAMADA) {
+                return [$existente, false];
+            }
+
+            return [$estado === Visita::CANCELADA
+                ? $this->cancelar($existente, $datos)
+                : $this->realizar($asesor, $existente, $datos), true];
         }
 
-        $visita = DB::transaction(function () use ($asesor, $datos, $origen, $uuid) {
+        if ($estado === Visita::CANCELADA) {
+            throw ValidationException::withMessages(['uuid_offline' => 'La cita que se quiere cancelar no existe.']);
+        }
+
+        $visita = DB::transaction(function () use ($asesor, $datos, $origen, $uuid, $estado, $creadaPor) {
+            $fecha = $this->fecha($datos);
+
             $visita = Visita::create([
                 'uuid_offline' => $uuid,
                 'user_id' => $asesor->id,
                 'institucion_id' => $datos['institucion_id'],
                 'docente_id' => $datos['docente_id'],
-                // La visita queda con la fecha y hora del registro (observación del jurado).
-                // Se guarda en la zona horaria de la aplicación aunque el móvil envíe otra.
-                'fecha_visita' => isset($datos['fecha_visita'])
-                    ? Carbon::parse($datos['fecha_visita'])->setTimezone(config('app.timezone'))
-                    : now(),
-                'nivel_interes' => $datos['nivel_interes'],
-                'estado_adopcion' => $datos['estado_adopcion'],
-                'acuerdos' => $datos['acuerdos'] ?? null,
-                'observaciones' => $datos['observaciones'] ?? null,
-                'latitud' => $datos['latitud'] ?? null,
-                'longitud' => $datos['longitud'] ?? null,
+                'estado' => $estado,
+                'fecha_visita' => $fecha,
+                'fecha_programada' => $estado === Visita::PROGRAMADA ? $fecha : null,
                 'origen' => $origen,
+                'creada_por' => ($creadaPor ?? $asesor)->id,
                 'estado_sincronizacion' => 'sincronizado',
-                // Sprint 6: visita capturada sin conexión y enviada después por la app.
+                // Sprint 6: registrada sin conexión y enviada después por la app.
                 'capturada_offline' => filter_var($datos['capturada_offline'] ?? false, FILTER_VALIDATE_BOOLEAN),
                 'sincronizada_en' => now(),
             ]);
 
-            $this->registrarMuestras($asesor, $visita, $datos['muestras'] ?? []);
+            if ($estado === Visita::REALIZADA) {
+                $this->guardarResultado($asesor, $visita, $datos);
+            }
 
             return $visita;
         });
 
         return [$visita, true];
+    }
+
+    /** Registra lo ocurrido en una cita que estaba programada. */
+    private function realizar(User $asesor, Visita $cita, array $datos): Visita
+    {
+        return DB::transaction(function () use ($asesor, $cita, $datos) {
+            $cita->fill([
+                'estado' => Visita::REALIZADA,
+                'fecha_visita' => $this->fecha($datos),
+                'capturada_offline' => filter_var($datos['capturada_offline'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                'sincronizada_en' => now(),
+            ]);
+            $this->guardarResultado($asesor, $cita, $datos);
+
+            return $cita;
+        });
+    }
+
+    private function cancelar(Visita $cita, array $datos): Visita
+    {
+        $cita->update([
+            'estado' => Visita::CANCELADA,
+            'motivo_cancelacion' => $datos['motivo_cancelacion'],
+            'sincronizada_en' => now(),
+        ]);
+
+        return $cita;
+    }
+
+    private function guardarResultado(User $asesor, Visita $visita, array $datos): void
+    {
+        $visita->fill([
+            'nivel_interes' => $datos['nivel_interes'],
+            'estado_adopcion' => $datos['estado_adopcion'],
+            'acuerdos' => $datos['acuerdos'] ?? null,
+            'observaciones' => $datos['observaciones'] ?? null,
+            'latitud' => $datos['latitud'] ?? null,
+            'longitud' => $datos['longitud'] ?? null,
+            'realizada_en' => now(),
+        ])->save();
+
+        $this->registrarMuestras($asesor, $visita, $datos['muestras'] ?? []);
+    }
+
+    /** Fecha enviada (en la zona horaria de la aplicación) o la hora actual. */
+    private function fecha(array $datos): Carbon
+    {
+        return isset($datos['fecha_visita'])
+            ? Carbon::parse($datos['fecha_visita'])->setTimezone(config('app.timezone'))
+            : now();
     }
 
     /**

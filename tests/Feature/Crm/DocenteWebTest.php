@@ -12,6 +12,7 @@ class DocenteWebTest extends CrmTestCase
     public function test_crea_docente_en_institucion_activa(): void
     {
         $institucion = $this->institucion();
+        $asesor = $this->usuarioConRol('Asesor');
 
         $this->actingAs($this->usuarioConRol('Administrador'))
             ->post(route('docentes.store'), [
@@ -22,10 +23,16 @@ class DocenteWebTest extends CrmTestCase
                 'telefono' => '0991234567',
                 'email' => 'luis.torres@colegio.ec',
                 'area_asignatura' => 'Matemática',
+                'asesor_id' => $asesor->id,
+                'fecha_cita' => now()->addDays(2)->format('Y-m-d\TH:i'),
             ])
             ->assertRedirect(route('instituciones.show', $institucion));
 
         $this->assertDatabaseHas('docentes', ['cedula' => '1710034065', 'institucion_id' => $institucion->id]);
+
+        // Observación del jurado: al registrar el docente se genera su primera cita.
+        $docente = Docente::firstWhere('cedula', '1710034065');
+        $this->assertDatabaseHas('visitas', ['docente_id' => $docente->id, 'user_id' => $asesor->id, 'estado' => 'programada']);
     }
 
     public function test_no_permite_asignar_docente_a_institucion_inactiva(): void

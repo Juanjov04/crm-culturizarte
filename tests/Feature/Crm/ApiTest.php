@@ -92,26 +92,22 @@ class ApiTest extends CrmTestCase
         $this->assertSame($asesor->id, Visita::first()->user_id);
     }
 
-    public function test_acepta_fecha_futura_y_rechaza_mas_de_un_anio(): void
+    public function test_visita_realizada_no_acepta_fecha_futura(): void
     {
         $institucion = $this->institucion();
         $docente = $this->docente($institucion);
         Sanctum::actingAs($this->usuarioConRol('Asesor'));
-        $datos = [
+
+        // Lo que ya ocurrió se registra con la hora actual; las fechas futuras son para citas.
+        $this->postJson('/api/v1/visitas', [
             'institucion_id' => $institucion->id,
             'docente_id' => $docente->id,
+            'fecha_visita' => now()->addDays(3)->toIso8601String(),
             'nivel_interes' => 'medio',
             'estado_adopcion' => 'prospecto',
             'acuerdos' => 'Revisará las muestras con su área',
             'observaciones' => 'Docente receptivo',
-        ];
-
-        // En la app se puede elegir una fecha y hora hacia adelante.
-        $this->postJson('/api/v1/visitas', $datos + ['fecha_visita' => now()->addDays(3)->setTime(10, 30)->toIso8601String()])
-            ->assertCreated();
-
-        $this->postJson('/api/v1/visitas', $datos + ['fecha_visita' => now()->addDays(Visita::MAX_DIAS_FUTURO + 1)->toIso8601String()])
-            ->assertUnprocessable()->assertJsonValidationErrors('fecha_visita');
+        ])->assertUnprocessable()->assertJsonValidationErrors('fecha_visita');
     }
 
     public function test_rechaza_docente_de_otra_institucion(): void

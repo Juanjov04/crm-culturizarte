@@ -2,8 +2,19 @@
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h2 class="text-xl font-bold text-slate-900">Visita a {{ $visita->institucion->nombre }}</h2>
-                <p class="text-sm text-gray-500">{{ $visita->fecha_visita->format('d/m/Y H:i') }} · registrada por {{ $visita->user->name }} desde {{ $visita->origen === 'movil' ? 'la app móvil' : 'el panel web' }}</p>
+                <div class="flex flex-wrap items-center gap-3">
+                    <h2 class="text-xl font-bold text-slate-900">{{ $visita->esProgramada() ? 'Cita' : 'Visita' }} a {{ $visita->institucion->nombre }}</h2>
+                    <x-estado-visita :visita="$visita" />
+                </div>
+                <p class="text-sm text-gray-500">
+                    {{ $visita->fecha_visita->format('d/m/Y H:i') }} · asesor {{ $visita->user->name }}
+                    @if ($visita->fecha_programada && ! $visita->esProgramada())
+                        · cita programada para el {{ $visita->fecha_programada->format('d/m/Y H:i') }}
+                    @endif
+                    @if ($visita->creador && $visita->creador->id !== $visita->user_id)
+                        · agendada por {{ $visita->creador->name }}
+                    @endif
+                </p>
             </div>
             <a href="{{ route('visitas.index') }}" class="text-sm text-indigo-600 hover:underline">← Volver al listado</a>
         </div>
@@ -12,6 +23,39 @@
     <div>
         <div class="max-w-4xl mx-auto space-y-6">
             <x-flash />
+
+            {{-- Cita pendiente: se registra lo ocurrido al visitar al docente o se cancela. --}}
+            @if ($visita->esProgramada())
+                <div class="card space-y-4 p-6">
+                    <p class="text-sm text-slate-700">
+                        Cita con <strong>{{ $visita->docente?->nombre_completo }}</strong> ({{ $visita->docente?->area_asignatura }})
+                        para el <strong>{{ $visita->fecha_visita->format('d/m/Y H:i') }}</strong>.
+                        @if ($visita->estaVencida())
+                            <span class="font-semibold text-amber-700">La fecha ya pasó y la visita no se ha registrado.</span>
+                        @endif
+                    </p>
+                    <div class="flex flex-wrap items-start gap-4">
+                        @if ($visita->user_id === Auth::id())
+                            <a href="{{ route('visitas.create', ['cita' => $visita->id]) }}" class="btn-primary">Registrar la visita</a>
+                        @endif
+                        @if ($visita->user_id === Auth::id() || Auth::user()->esAdministrador())
+                            <form method="POST" action="{{ route('visitas.cancelar', $visita) }}" class="flex flex-1 flex-wrap items-start gap-2">
+                                @csrf
+                                <div class="min-w-[16rem] flex-1">
+                                    <x-text-input name="motivo_cancelacion" class="block w-full" placeholder="Motivo de la cancelación" :value="old('motivo_cancelacion')" required />
+                                    <x-input-error :messages="$errors->get('motivo_cancelacion')" class="mt-1" />
+                                </div>
+                                <x-secondary-button type="submit">Cancelar cita</x-secondary-button>
+                            </form>
+                        @endif
+                    </div>
+                </div>
+            @elseif ($visita->estado === 'cancelada')
+                <div class="card p-6 text-sm text-slate-700">
+                    <p class="font-semibold text-slate-900">Cita cancelada</p>
+                    <p class="mt-1">Motivo: {{ $visita->motivo_cancelacion }}</p>
+                </div>
+            @else
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div class="card p-5">
@@ -59,6 +103,7 @@
                 @endif
                 <p class="text-xs text-gray-400">ID de sincronización: {{ $visita->uuid_offline }}</p>
             </div>
+            @endif
         </div>
     </div>
 </x-app-layout>

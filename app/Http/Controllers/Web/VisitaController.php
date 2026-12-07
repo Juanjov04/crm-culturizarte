@@ -15,15 +15,18 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Sprint 4 - Formulario de visitas comerciales y auditoría de la gestión de asesores (CU-W03).
- * El administrador ve todas las visitas; el asesor solo las suyas.
+ * Visitas comerciales (RF-01) y auditoría de la gestión de asesores (CU-W03).
+ *
+ * Observación del jurado (TITA2): se separa la cita (programada) del registro
+ * de lo que ocurrió en la visita (realizada), y cada visita tiene un estado de
+ * seguimiento: programada, realizada, cancelada (o vencida si su fecha pasó).
  */
 class VisitaController extends Controller
 {
     public function index(Request $request): View
     {
         $user = $request->user();
-        $filtros = $request->only(['asesor_id', 'institucion_id', 'desde', 'hasta', 'nivel_interes']);
+        $filtros = $request->only(['asesor_id', 'institucion_id', 'desde', 'hasta', 'nivel_interes', 'estado']);
 
         $visitas = Visita::query()
             ->with(['user:id,name', 'institucion:id,nombre', 'docente:id,nombres,apellidos'])
@@ -33,6 +36,12 @@ class VisitaController extends Controller
             ->when(! empty($filtros['nivel_interes']), fn ($q) => $q->where('nivel_interes', $filtros['nivel_interes']))
             ->when(! empty($filtros['desde']), fn ($q) => $q->whereDate('fecha_visita', '>=', $filtros['desde']))
             ->when(! empty($filtros['hasta']), fn ($q) => $q->whereDate('fecha_visita', '<=', $filtros['hasta']))
+            ->when(($filtros['estado'] ?? '') === 'vencida', fn ($q) => $q->programadas()->where('fecha_visita', '<', now()))
+            ->when(($filtros['estado'] ?? '') === Visita::PROGRAMADA, fn ($q) => $q->programadas()->where('fecha_visita', '>=', now()))
+            ->when(in_array($filtros['estado'] ?? '', [Visita::REALIZADA, Visita::CANCELADA], true), fn ($q) => $q->where('estado', $filtros['estado']))
+            // Primero las citas pendientes (la más próxima arriba), luego el historial.
+            ->orderByRaw("case when estado = 'programada' then 0 else 1 end")
+            ->orderByRaw("case when estado = 'programada' then fecha_visita end asc")
             ->latest('fecha_visita')
             ->paginate(15)
             ->withQueryString();
@@ -46,34 +55,76 @@ class VisitaController extends Controller
         return view('visitas.index', compact('visitas', 'asesores', 'instituciones', 'filtros'));
     }
 
+    /**
+     * Registrar lo ocurrido en una visita: desde una cita (?cita=ID) o sin cita previa.
+     */
     public function create(Request $request): View
     {
-        $instituciones = Institucion::activas()
-            ->with(['docentes' => fn ($q) => $q->orderBy('apellidos')->select('id', 'institucion_id', 'nombres', 'apellidos', 'area_asignatura')])
-            ->orderBy('nombre')
-            ->get(['id', 'nombre', 'codigo_amie']);
+        $cita = null;
+        if ($request->filled('cita')) {
+            $cita = Visita::with(['institucion', 'docente'])->findOrFail($request->query('cita'));
+            abort_unless($cita->user_id === $request->user()->id && $cita->esProgramada(), 403);
+        }
 
-        // Sprint 5 (RF-03): catálogo con el stock personal del asesor para el paso de muestras.
-        $stock = InventarioAsesor::where('user_id', $request->user()->id)->pluck('cantidad', 'producto_id');
-        $productos = Producto::activos()->orderBy('titulo')->get(['id', 'codigo_isbn', 'titulo', 'edicion', 'serie', 'area', 'nivel_educativo'])
-            ->map(fn ($p) => [
-                'id' => $p->id,
-                'titulo' => $p->nombre_completo,
-                'detalle' => "{$p->serie} · {$p->nivel_educativo} · {$p->codigo_isbn}",
-                'area' => Producto::normalizarArea($p->area),
-                'stock' => (int) ($stock[$p->id] ?? 0),
-            ]);
+        return view('visitas.create', [
+            'instituciones' => $this->institucionesConDocentes(),
+            'productos' => $this->productosDelAsesor($request->user()),
+            'cita' => $cita,
+        ]);
+    }
 
-        return view('visitas.create', compact('instituciones', 'productos'));
+    /** Agendar una cita (fecha futura). El administrador puede agendarla para un asesor. */
+    public function agendar(Request $request): View
+    {
+        return view('visitas.agendar', [
+            'instituciones' => $this->institucionesConDocentes(),
+            'asesores' => $request->user()->esAdministrador()
+                ? User::role('Asesor')->orderBy('name')->get(['id', 'name'])
+                : collect(),
+        ]);
     }
 
     public function store(VisitaRequest $request, RegistrarVisita $registrar): RedirectResponse
     {
-        [$visita] = $registrar($request->user(), $request->validated(), 'web');
+        $datos = $request->validated();
+        $user = $request->user();
+        $asesor = $user;
 
-        return redirect()
-            ->route('visitas.show', $visita)
-            ->with('status', 'Visita registrada correctamente.');
+        // El administrador agenda citas a nombre de un asesor.
+        if (($datos['estado'] ?? null) === Visita::PROGRAMADA && $user->esAdministrador()) {
+            $request->validate(['asesor_id' => ['required', 'integer', 'exists:users,id']]);
+            $asesor = User::findOrFail($request->integer('asesor_id'));
+            abort_unless($asesor->hasRole('Asesor'), 422, 'Seleccione un asesor comercial.');
+        }
+
+        [$visita] = $registrar($asesor, $datos, 'web', $user);
+
+        $mensaje = match ($visita->estado) {
+            Visita::PROGRAMADA => "Cita agendada para el {$visita->fecha_visita->format('d/m/Y H:i')}.",
+            Visita::CANCELADA => 'Cita cancelada.',
+            default => 'Visita registrada correctamente.',
+        };
+
+        return redirect()->route('visitas.show', $visita)->with('status', $mensaje);
+    }
+
+    /** Cancelar una cita pendiente indicando el motivo. */
+    public function cancelar(Request $request, Visita $visita, RegistrarVisita $registrar): RedirectResponse
+    {
+        abort_unless($visita->esProgramada(), 422, 'Solo se pueden cancelar citas pendientes.');
+        abort_unless($visita->user_id === $request->user()->id || $request->user()->esAdministrador(), 403);
+
+        $datos = $request->validate(['motivo_cancelacion' => ['required', 'string', 'max:500']], [
+            'motivo_cancelacion.required' => 'Indica por qué se cancela la cita.',
+        ]);
+
+        $registrar($visita->user, [
+            'estado' => Visita::CANCELADA,
+            'uuid_offline' => $visita->uuid_offline,
+            'motivo_cancelacion' => $datos['motivo_cancelacion'],
+        ], 'web', $request->user());
+
+        return redirect()->route('visitas.show', $visita)->with('status', 'Cita cancelada.');
     }
 
     public function show(Request $request, Visita $visita): View
@@ -83,8 +134,31 @@ class VisitaController extends Controller
             403
         );
 
-        $visita->load(['user', 'institucion', 'docente', 'muestrasEntregadas.producto']);
+        $visita->load(['user', 'institucion', 'docente', 'creador', 'muestrasEntregadas.producto']);
 
         return view('visitas.show', compact('visita'));
+    }
+
+    private function institucionesConDocentes()
+    {
+        return Institucion::activas()
+            ->with(['docentes' => fn ($q) => $q->orderBy('apellidos')->select('id', 'institucion_id', 'nombres', 'apellidos', 'area_asignatura')])
+            ->orderBy('nombre')
+            ->get(['id', 'nombre', 'codigo_amie']);
+    }
+
+    /** Sprint 5 (RF-03): catálogo con el stock personal del asesor para el paso de muestras. */
+    private function productosDelAsesor(User $asesor)
+    {
+        $stock = InventarioAsesor::where('user_id', $asesor->id)->pluck('cantidad', 'producto_id');
+
+        return Producto::activos()->orderBy('titulo')->get(['id', 'codigo_isbn', 'titulo', 'edicion', 'serie', 'area', 'nivel_educativo'])
+            ->map(fn ($p) => [
+                'id' => $p->id,
+                'titulo' => $p->nombre_completo,
+                'detalle' => "{$p->serie} · {$p->nivel_educativo}",
+                'area' => Producto::normalizarArea($p->area),
+                'stock' => (int) ($stock[$p->id] ?? 0),
+            ]);
     }
 }

@@ -25,6 +25,8 @@ class VisitaController extends Controller
         $visitas = Visita::with(['institucion:id,nombre,codigo_amie', 'docente:id,nombres,apellidos,area_asignatura'])
             ->withSum('muestrasEntregadas as total_muestras', 'cantidad')
             ->where('user_id', $request->user()->id)
+            // La app descarga la agenda del asesor con ?estado=programada.
+            ->when(in_array($request->query('estado'), Visita::ESTADOS, true), fn ($q) => $q->where('estado', $request->query('estado')))
             ->latest('fecha_visita')
             ->paginate(min((int) $request->query('por_pagina', 20), 100));
 
@@ -40,8 +42,14 @@ class VisitaController extends Controller
 
         $visita->load(['institucion:id,nombre,codigo_amie', 'docente:id,nombres,apellidos,area_asignatura', 'muestrasEntregadas.producto:id,codigo_isbn,titulo']);
 
+        $mensaje = match ($visita->estado) {
+            Visita::PROGRAMADA => 'Cita agendada correctamente.',
+            Visita::CANCELADA => 'Cita cancelada.',
+            default => 'Visita registrada correctamente.',
+        };
+
         return $creada
-            ? $this->successResponse($visita, 'Visita registrada correctamente.', 201)
+            ? $this->successResponse($visita, $mensaje, 201)
             : $this->successResponse($visita, 'La visita ya estaba registrada.', 200);
     }
 

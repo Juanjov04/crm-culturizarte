@@ -182,7 +182,9 @@ class ObservacionesJuradoTest extends CrmTestCase
 
         $this->actingAs($this->usuarioConRol('Administrador'))
             ->post(route('docentes.store'), ['institucion_id' => $institucion->id])
-            ->assertSessionHasErrors(['nombres', 'apellidos', 'cedula', 'telefono', 'email', 'area_asignatura']);
+            ->assertSessionHasErrors(['nombres', 'apellidos', 'telefono', 'email', 'area_asignatura', 'asesor_id', 'fecha_cita'])
+            // Observación del jurado (TITA2): la cédula no es obligatoria.
+            ->assertSessionDoesntHaveErrors('cedula');
     }
 
     public function test_cedula_y_telefono_no_aceptan_letras(): void

@@ -3,32 +3,36 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Models\Docente;
 use App\Models\Institucion;
 use App\Models\Visita;
+use App\Support\SeguimientoVisitas;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+/**
+ * Dashboard de inicio. Observación del jurado (TITA2): para la gerencia muestra
+ * indicadores para decidir (planificadas vs. concretadas, citas pendientes y
+ * vencidas, cumplimiento por asesor); al asesor le muestra su agenda.
+ */
 class DashboardController extends Controller
 {
     public function __invoke(Request $request): View
     {
         $user = $request->user();
-        $visitas = Visita::query()->when(! $user->veTodo(), fn ($q) => $q->where('user_id', $user->id));
+        $seguimiento = new SeguimientoVisitas(asesorId: $user->veTodo() ? null : $user->id);
 
-        $resumen = [
-            'instituciones_activas' => Institucion::activas()->count(),
-            'docentes' => Docente::count(),
-            'visitas_mes' => (clone $visitas)->where('fecha_visita', '>=', now()->startOfMonth())->count(),
-            'interes_alto' => (clone $visitas)->where('nivel_interes', 'alto')->count(),
-        ];
-
-        $ultimasVisitas = (clone $visitas)
-            ->with(['user:id,name', 'institucion:id,nombre', 'docente:id,nombres,apellidos'])
-            ->latest('fecha_visita')
-            ->limit(5)
-            ->get();
-
-        return view('dashboard', compact('resumen', 'ultimasVisitas'));
+        return view('dashboard', [
+            'resumen' => $seguimiento->resumen(),
+            'mensual' => $seguimiento->planificadasVsConcretadas(),
+            'porAsesor' => $user->veTodo() ? $seguimiento->porAsesor() : collect(),
+            'proximasCitas' => $seguimiento->proximasCitas(),
+            'colegiosActivos' => Institucion::activas()->count(),
+            'ultimasVisitas' => Visita::realizadas()
+                ->when(! $user->veTodo(), fn ($q) => $q->where('user_id', $user->id))
+                ->with(['user:id,name', 'institucion:id,nombre', 'docente:id,nombres,apellidos'])
+                ->latest('fecha_visita')
+                ->limit(5)
+                ->get(),
+        ]);
     }
 }

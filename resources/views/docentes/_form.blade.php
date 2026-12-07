@@ -25,10 +25,10 @@
     </div>
 
     <div>
-        <x-input-label for="cedula" value="Cédula *" />
+        <x-input-label for="cedula" value="Cédula" />
         {{-- Solo acepta números: cualquier letra o símbolo se elimina al escribir o pegar. --}}
         <x-text-input id="cedula" name="cedula" class="mt-1 block w-full" maxlength="10" minlength="10" inputmode="numeric" pattern="[0-9]{10}"
-            oninput="this.value = this.value.replace(/[^0-9]/g, '')" :value="old('cedula', $docente->cedula)" required />
+            oninput="this.value = this.value.replace(/[^0-9]/g, '')" :value="old('cedula', $docente->cedula)" />
         <x-input-error :messages="$errors->get('cedula')" class="mt-2" />
     </div>
 
@@ -56,4 +56,30 @@
         <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email', $docente->email)" required />
         <x-input-error :messages="$errors->get('email')" class="mt-2" />
     </div>
+
+    @if (! $docente->exists)
+        {{-- Observación del jurado (TITA2): la primera cita se genera al registrar el docente. --}}
+        <div class="sm:col-span-2 mt-2 rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <p class="text-xs font-bold uppercase tracking-wider text-brand-600">Primera cita</p>
+            <p class="mt-1 text-xs text-slate-500">Se agenda automáticamente para el asesor; él la verá en su agenda y la registrará al visitar al docente.</p>
+            <div class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                    <x-input-label for="asesor_id" value="Asesor asignado *" />
+                    <select id="asesor_id" name="asesor_id" class="mt-1 block w-full" required>
+                        <option value="">Seleccione el asesor</option>
+                        @foreach ($asesores as $asesor)
+                            <option value="{{ $asesor->id }}" @selected((string) old('asesor_id') === (string) $asesor->id)>{{ $asesor->name }}</option>
+                        @endforeach
+                    </select>
+                    <x-input-error :messages="$errors->get('asesor_id')" class="mt-2" />
+                </div>
+                <div>
+                    <x-input-label for="fecha_cita" value="Fecha y hora de la cita *" />
+                    <x-text-input id="fecha_cita" name="fecha_cita" type="datetime-local" class="mt-1 block w-full"
+                        :min="now()->format('Y-m-d\TH:i')" :value="old('fecha_cita')" required />
+                    <x-input-error :messages="$errors->get('fecha_cita')" class="mt-2" />
+                </div>
+            </div>
+        </div>
+    @endif
 </div>
