@@ -92,6 +92,13 @@ class PruebaCarga extends Command
             file_put_contents($resumen, $md, FILE_APPEND);
         }
 
+        // Anotaciones de GitHub Actions: se ven en la página pública de la ejecución.
+        if (getenv('GITHUB_ACTIONS') === 'true') {
+            foreach ($this->resultados as [$prueba, $ok, $detalle]) {
+                $this->line(($ok ? '::notice' : '::error')." title={$prueba}::{$detalle}");
+            }
+        }
+
         $fallidas = count(array_filter($this->resultados, fn (array $r) => ! $r[1]));
 
         return $fallidas === 0 ? self::SUCCESS : self::FAILURE;
