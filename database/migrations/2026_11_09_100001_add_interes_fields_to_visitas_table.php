@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class () extends Migration {
     /**
      * Sprint 4 (RF-01): la visita registra el nivel de interés, el estado del
      * docente frente a la adopción de textos y los acuerdos alcanzados.

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\User;
 use App\Models\Visita;
 use App\Rules\CedulaEcuatoriana;
 use Illuminate\Foundation\Http\FormRequest;
@@ -31,7 +32,7 @@ class DocenteRequest extends FormRequest
             // Observación del jurado (TITA2): la cédula no es obligatoria porque los
             // docentes no siempre la entregan; si se escribe, debe ser ecuatoriana válida.
             'cedula' => [
-                'nullable', 'digits:10', new CedulaEcuatoriana,
+                'nullable', 'digits:10', new CedulaEcuatoriana(),
                 Rule::unique('docentes', 'cedula')->ignore($docente?->id),
             ],
             'email' => ['required', 'email', 'max:255'],
@@ -43,7 +44,7 @@ class DocenteRequest extends FormRequest
             'asesor_id' => [
                 'required', 'integer',
                 Rule::exists('model_has_roles', 'model_id')->where(fn ($q) => $q
-                    ->where('model_type', \App\Models\User::class)
+                    ->where('model_type', User::class)
                     ->whereIn('role_id', fn ($r) => $r->select('id')->from('roles')->where('name', 'Asesor'))),
             ],
             'fecha_cita' => [

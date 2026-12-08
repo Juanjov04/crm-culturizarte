@@ -53,7 +53,8 @@ class ImportarCatalogoTest extends CrmTestCase
 
         $this->assertSame('2.º Bachillerato', KardexLibros::interpretar('13', 'EDUCACION CULTURAL Y ARTISTICA 2DO BACH', null, 15)['nivel_educativo']);
         $this->assertSame(['Otros', 'Química'], array_values(array_intersect_key(
-            KardexLibros::interpretar('33', 'QUIMICA', null, 10), array_flip(['serie', 'area'])
+            KardexLibros::interpretar('33', 'QUIMICA', null, 10),
+            array_flip(['serie', 'area'])
         )));
 
         // Texto sin grado en el nombre, confirmado por la editorial como de 1.º de Bachillerato.

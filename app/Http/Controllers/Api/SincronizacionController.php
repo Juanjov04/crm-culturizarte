@@ -62,7 +62,7 @@ class SincronizacionController extends Controller
         $datos['capturada_offline'] = $datos['capturada_offline'] ?? true;
         $reglas = VisitaRequest::reglas(['capturada_offline' => true] + $datos);
 
-        $validador = Validator::make($datos, $reglas, (new VisitaRequest)->messages(), (new VisitaRequest)->attributes());
+        $validador = Validator::make($datos, $reglas, (new VisitaRequest())->messages(), (new VisitaRequest())->attributes());
 
         try {
             [$visita, $creada] = $registrar($request->user(), $validador->validate(), 'movil');

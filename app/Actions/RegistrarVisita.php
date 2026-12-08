@@ -7,6 +7,7 @@ use App\Models\InventarioAsesor;
 use App\Models\Producto;
 use App\Models\User;
 use App\Models\Visita;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -37,65 +38,86 @@ class RegistrarVisita
 
         $existente = Visita::where('uuid_offline', $uuid)->first();
         if ($existente) {
-            abort_unless($existente->user_id === $asesor->id, 409, 'El identificador de la visita ya está en uso.');
-
-            // Una cita pendiente pasa a realizada o cancelada; cualquier otro caso es un reenvío.
-            if (! $existente->esProgramada() || $estado === Visita::PROGRAMADA) {
-                return [$existente, false];
-            }
-
-            return [$estado === Visita::CANCELADA
-                ? $this->cancelar($existente, $datos)
-                : $this->realizar($asesor, $existente, $datos), true];
+            return $this->actualizarExistente($asesor, $existente, $datos, $estado);
         }
 
         if ($estado === Visita::CANCELADA) {
             throw ValidationException::withMessages(['uuid_offline' => 'La cita que se quiere cancelar no existe.']);
         }
 
-        $visita = DB::transaction(function () use ($asesor, $datos, $origen, $uuid, $estado, $creadaPor) {
-            $fecha = $this->fecha($datos);
+        try {
+            $visita = DB::transaction(function () use ($asesor, $datos, $origen, $uuid, $estado, $creadaPor) {
+                $fecha = $this->fecha($datos);
 
-            $visita = Visita::create([
-                'uuid_offline' => $uuid,
-                'user_id' => $asesor->id,
-                'institucion_id' => $datos['institucion_id'],
-                'docente_id' => $datos['docente_id'],
-                'estado' => $estado,
-                'fecha_visita' => $fecha,
-                'fecha_programada' => $estado === Visita::PROGRAMADA ? $fecha : null,
-                'origen' => $origen,
-                'creada_por' => ($creadaPor ?? $asesor)->id,
-                'estado_sincronizacion' => 'sincronizado',
-                // Sprint 6: registrada sin conexión y enviada después por la app.
-                'capturada_offline' => filter_var($datos['capturada_offline'] ?? false, FILTER_VALIDATE_BOOLEAN),
-                'sincronizada_en' => now(),
-            ]);
+                $visita = Visita::create([
+                    'uuid_offline' => $uuid,
+                    'user_id' => $asesor->id,
+                    'institucion_id' => $datos['institucion_id'],
+                    'docente_id' => $datos['docente_id'],
+                    'estado' => $estado,
+                    'fecha_visita' => $fecha,
+                    'fecha_programada' => $estado === Visita::PROGRAMADA ? $fecha : null,
+                    'origen' => $origen,
+                    'creada_por' => ($creadaPor ?? $asesor)->id,
+                    'estado_sincronizacion' => 'sincronizado',
+                    // Sprint 6: registrada sin conexión y enviada después por la app.
+                    'capturada_offline' => filter_var($datos['capturada_offline'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                    'sincronizada_en' => now(),
+                ]);
 
-            if ($estado === Visita::REALIZADA) {
-                $this->guardarResultado($asesor, $visita, $datos);
-            }
+                if ($estado === Visita::REALIZADA) {
+                    $this->guardarResultado($asesor, $visita, $datos);
+                }
 
-            return $visita;
-        });
+                return $visita;
+            });
+        } catch (UniqueConstraintViolationException) {
+            // Concurrencia (Sprint 8): otro envío con el mismo uuid_offline se guardó
+            // primero (doble toque o reintento simultáneo); se trata como un reenvío.
+            $existente = Visita::where('uuid_offline', $uuid)->firstOrFail();
+
+            return $this->actualizarExistente($asesor, $existente, $datos, $estado);
+        }
 
         return [$visita, true];
+    }
+
+    /**
+     * La visita ya existe: una cita pendiente pasa a realizada o cancelada y
+     * cualquier otro caso es un reenvío. La fila se bloquea para que dos envíos
+     * simultáneos no realicen la misma cita dos veces ni descuenten stock dos veces.
+     *
+     * @return array{0: Visita, 1: bool}
+     */
+    private function actualizarExistente(User $asesor, Visita $existente, array $datos, string $estado): array
+    {
+        abort_unless($existente->user_id === $asesor->id, 409, 'El identificador de la visita ya está en uso.');
+
+        return DB::transaction(function () use ($asesor, $existente, $datos, $estado) {
+            $cita = Visita::whereKey($existente->id)->lockForUpdate()->firstOrFail();
+
+            if (! $cita->esProgramada() || $estado === Visita::PROGRAMADA) {
+                return [$cita, false];
+            }
+
+            return [$estado === Visita::CANCELADA
+                ? $this->cancelar($cita, $datos)
+                : $this->realizar($asesor, $cita, $datos), true];
+        });
     }
 
     /** Registra lo ocurrido en una cita que estaba programada. */
     private function realizar(User $asesor, Visita $cita, array $datos): Visita
     {
-        return DB::transaction(function () use ($asesor, $cita, $datos) {
-            $cita->fill([
-                'estado' => Visita::REALIZADA,
-                'fecha_visita' => $this->fecha($datos),
-                'capturada_offline' => filter_var($datos['capturada_offline'] ?? false, FILTER_VALIDATE_BOOLEAN),
-                'sincronizada_en' => now(),
-            ]);
-            $this->guardarResultado($asesor, $cita, $datos);
+        $cita->fill([
+            'estado' => Visita::REALIZADA,
+            'fecha_visita' => $this->fecha($datos),
+            'capturada_offline' => filter_var($datos['capturada_offline'] ?? false, FILTER_VALIDATE_BOOLEAN),
+            'sincronizada_en' => now(),
+        ]);
+        $this->guardarResultado($asesor, $cita, $datos);
 
-            return $cita;
-        });
+        return $cita;
     }
 
     private function cancelar(Visita $cita, array $datos): Visita

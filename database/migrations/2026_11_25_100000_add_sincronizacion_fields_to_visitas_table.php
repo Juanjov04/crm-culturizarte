@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class () extends Migration {
     /**
      * Sprint 6 (RF-01/RF-02): se registra si la visita se capturó sin conexión
      * y cuándo llegó al servidor central.

@@ -5,6 +5,7 @@ namespace Tests\Feature\Crm;
 use App\Actions\AsignarStock;
 use App\Models\InventarioAsesor;
 use App\Models\Visita;
+use App\Support\Indicadores;
 use App\Support\SeguimientoVisitas;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
@@ -204,7 +205,7 @@ class CitasTest extends CrmTestCase
         $cancelada->update(['estado' => 'cancelada']);
         $this->cita($asesor->id, $institucion->id, $docente->id, now()->addDays(2)); // pendiente
 
-        $resumen = (new SeguimientoVisitas)->resumen();
+        $resumen = (new SeguimientoVisitas())->resumen();
         $this->assertSame(4, $resumen['planificadas']);
         $this->assertSame(1, $resumen['concretadas']);
         $this->assertSame(1, $resumen['vencidas']);
@@ -212,7 +213,7 @@ class CitasTest extends CrmTestCase
         // 1 concretada de 3 que ya debían ocurrir (realizada, vencida y cancelada).
         $this->assertSame(33.3, $resumen['cumplimiento']);
 
-        $fila = (new SeguimientoVisitas)->porAsesor()->firstWhere('asesor', 'Asesor Uno');
+        $fila = (new SeguimientoVisitas())->porAsesor()->firstWhere('asesor', 'Asesor Uno');
         $this->assertSame(33.3, $fila->cumplimiento);
         $this->assertSame(1, $fila->vencidas);
 
@@ -229,7 +230,7 @@ class CitasTest extends CrmTestCase
         $docente = $this->docente($institucion);
         $this->cita($this->usuarioConRol('Asesor')->id, $institucion->id, $docente->id, now()->addDay());
 
-        $kpis = (new \App\Support\Indicadores(['desde' => now()->startOfYear()->toDateString(), 'hasta' => now()->addMonth()->toDateString()]))->kpis();
+        $kpis = (new Indicadores(['desde' => now()->startOfYear()->toDateString(), 'hasta' => now()->addMonth()->toDateString()]))->kpis();
         $this->assertSame(0, $kpis['visitas']);
     }
 

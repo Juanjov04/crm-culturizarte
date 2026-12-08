@@ -37,6 +37,10 @@ jobs:
     - name: Instalar dependencias de Laravel
       run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
 
+    # RNF-05: el código PHP debe cumplir PSR-12 (análisis estático con Laravel Pint).
+    - name: Análisis estático PSR-12 (Pint)
+      run: ./vendor/bin/pint --test
+
     - name: Preparar archivo .env para pruebas
       run: |
         cp .env.example .env
@@ -74,3 +78,11 @@ jobs:
 
     - name: Pruebas unitarias
       run: php artisan test
+
+    # Sprint 8: RNF-01 (p95 <= 2,5 s) y concurrencia (stock, visitas duplicadas y citas)
+    # con peticiones simultáneas contra un servidor real sobre PostgreSQL.
+    - name: Pruebas de rendimiento y concurrencia
+      run: |
+        PHP_CLI_SERVER_WORKERS=8 php artisan serve --port=8000 > /tmp/servidor.log 2>&1 &
+        for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/up > /dev/null && break; sleep 1; done
+        php artisan crm:prueba-carga --url=http://127.0.0.1:8000 --peticiones=200 --concurrencia=10

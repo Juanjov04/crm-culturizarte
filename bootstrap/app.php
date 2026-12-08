@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ExigirHttps;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -22,6 +23,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
         ]);
+
+        // RNF-04: HTTPS obligatorio en producción (también detrás de un proxy o balanceador).
+        $middleware->trustProxies(at: '*');
+        $middleware->prepend(ExigirHttps::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // La API siempre responde en JSON, aunque el cliente no envíe "Accept: application/json".

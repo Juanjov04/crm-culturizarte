@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class () extends Migration {
     /**
      * Sprint 5 (RF-03): el catálogo de textos escolares guarda la serie
      * (ECA / Comprensión Lectora), el área con la que es compatible y si

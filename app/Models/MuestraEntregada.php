@@ -29,5 +29,4 @@ class MuestraEntregada extends Model
     {
         return $this->belongsTo(Producto::class);
     }
-
 }

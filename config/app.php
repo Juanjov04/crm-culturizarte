@@ -55,6 +55,13 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
 
     /*
+    | RNF-04: exigir HTTPS en todo el tráfico (portal y API). Por defecto solo
+    | en producción; en local y en las pruebas se trabaja con HTTP.
+    */
+
+    'force_https' => (bool) env('APP_FORCE_HTTPS', env('APP_ENV') === 'production'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------

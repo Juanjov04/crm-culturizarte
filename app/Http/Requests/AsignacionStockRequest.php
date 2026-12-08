@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -22,7 +23,7 @@ class AsignacionStockRequest extends FormRequest
                 'required', 'integer',
                 // Solo se asigna stock a usuarios con rol Asesor.
                 Rule::exists('model_has_roles', 'model_id')->where(fn ($q) => $q
-                    ->where('model_type', \App\Models\User::class)
+                    ->where('model_type', User::class)
                     ->whereIn('role_id', fn ($r) => $r->select('id')->from('roles')->where('name', 'Asesor'))),
             ],
             'producto_id' => ['required', 'integer', Rule::exists('productos', 'id')->where('activo', true)],

@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class () extends Migration {
     /**
      * Sprint 3 (RF-05): un colegio puede pasar a inactivo y el sistema
      * debe alertar sobre el estado de sus docentes.

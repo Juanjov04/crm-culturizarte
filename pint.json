@@ -1,0 +1,4 @@
+{
+    "preset": "psr12",
+    "exclude": ["mobile", "storage", "bootstrap/cache"]
+}
