@@ -68,14 +68,14 @@ Casos del archivo `tests/Feature/Crm/CalidadTest.php`. El código del caso apare
 
 ### 4.1 Rendimiento y concurrencia sobre PostgreSQL (pipeline)
 
-`crm:prueba-carga` se ejecuta en cada *push* contra `php artisan serve` con 8 procesos y PostgreSQL 15:
+`crm:prueba-carga` se ejecuta en cada *push* contra `php artisan serve` con 8 procesos y PostgreSQL 15. Los resultados quedan como anotaciones de la ejecución en GitHub Actions; las cifras corresponden a la ejecución 47970915236:
 
 | Prueba | Procedimiento | Criterio | Resultado |
 |---|---|---|---|
-| CP-RNF01-02 Tiempo de respuesta | 200 peticiones mixtas (GET instituciones, docentes, visitas e inventario; POST visitas), 10 simultáneas | p95 ≤ 2500 ms, 0 errores | RESULTADO_RNF01 |
-| CP-CON-01 Stock concurrente | 20 entregas simultáneas de 1 muestra con stock de 5 | 5 aceptadas, 15 rechazadas, stock final 0 (nunca negativo) | RESULTADO_STOCK |
-| CP-CON-02 Visita duplicada | 10 envíos simultáneos con el mismo `uuid_offline` | 1 sola visita guardada, 0 errores | RESULTADO_DUPLICADA |
-| CP-CON-03 Cita realizada a la vez | 10 envíos simultáneos que realizan la misma cita con 1 muestra | Cita realizada y stock descontado una sola vez | RESULTADO_CITA |
+| CP-RNF01-02 Tiempo de respuesta | 200 peticiones mixtas (GET instituciones, docentes, visitas e inventario; POST visitas), 10 simultáneas | p95 ≤ 2500 ms, 0 errores | ✔ p95 **447 ms**, media 244 ms, máx. 460 ms; 0 errores de 200 |
+| CP-CON-01 Stock concurrente | 20 entregas simultáneas de 1 muestra con stock de 5 | 5 aceptadas, 15 rechazadas, stock final 0 (nunca negativo) | ✔ 5 aceptadas, 15 rechazadas, 5 entregadas, stock final 0 |
+| CP-CON-02 Visita duplicada | 10 envíos simultáneos con el mismo `uuid_offline` | 1 sola visita guardada, 0 errores | ✔ 1 visita guardada, 0 errores |
+| CP-CON-03 Cita realizada a la vez | 10 envíos simultáneos que realizan la misma cita con 1 muestra | Cita realizada y stock descontado una sola vez | ✔ Cita realizada, stock 9 de 10, 0 errores |
 
 Pruebas lógicas complementarias en `CalidadTest`:
 

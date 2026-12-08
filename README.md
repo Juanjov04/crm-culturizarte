@@ -7,6 +7,13 @@ CRM para la gestión comercial de Culturizarte: instituciones educativas, docent
 - **Portal web** (Laravel): administración, autenticación con Sanctum y roles.
 - **App móvil** (`mobile/`, .NET MAUI): registro de visitas comerciales y entrega de muestras desde el campo, y consulta del inventario del asesor.
 
+## Documentación
+
+- [Manual de usuario](docs/manual-usuario.md): portal web (Administrador, Gerente) y app móvil (Asesor).
+- [Manual técnico](docs/manual-tecnico.md): arquitectura, instalación, despliegue, API y mantenimiento.
+- [Informe de pruebas](docs/informe-pruebas.md): caja negra, rendimiento, concurrencia y seguridad (ISO/IEC 25010).
+- [Plan de pruebas de aceptación (UAT)](docs/plan-uat.md): escenarios, encuesta y acta para usuarios de la editorial.
+
 ## Roles
 
 - **Administrador:** directorio B2B, catálogo, asignación de muestras, auditoría de visitas e indicadores.
@@ -44,3 +51,11 @@ php artisan catalogo:importar --desactivar-otros # importa y oculta los textos q
 ```
 
 Volver a importar actualiza el stock de bodega de cada código sin duplicar textos.
+
+## Pruebas
+
+```bash
+php artisan test                 # pruebas automatizadas (SQLite en memoria)
+./vendor/bin/pint --test         # estilo PSR-12
+php artisan crm:prueba-carga     # rendimiento y concurrencia contra un servidor en marcha (no en producción)
+```
