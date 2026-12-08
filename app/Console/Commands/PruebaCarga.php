@@ -83,6 +83,15 @@ class PruebaCarga extends Command
             $this->resultados
         ));
 
+        // En GitHub Actions, el resultado queda en el resumen de la ejecución.
+        if ($resumen = getenv('GITHUB_STEP_SUMMARY')) {
+            $md = "### Pruebas de rendimiento y concurrencia (Sprint 8)\n\n| Prueba | Resultado | Detalle |\n|---|---|---|\n";
+            foreach ($this->resultados as [$prueba, $ok, $detalle]) {
+                $md .= "| {$prueba} | ".($ok ? 'APROBADA' : 'FALLIDA')." | {$detalle} |\n";
+            }
+            file_put_contents($resumen, $md, FILE_APPEND);
+        }
+
         $fallidas = count(array_filter($this->resultados, fn (array $r) => ! $r[1]));
 
         return $fallidas === 0 ? self::SUCCESS : self::FAILURE;
