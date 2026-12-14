@@ -105,6 +105,7 @@ No hay registro público: las cuentas se gestionan desde la terminal del servido
 php artisan crm:usuario listar                 # cuentas, rol y visitas (marca las de demostración)
 php artisan crm:usuario crear                  # crea una cuenta, o la actualiza si el correo ya existe
 php artisan crm:usuario clave correo@dominio   # cambia la contraseña y cierra las sesiones de la app
+php artisan crm:usuario correo actual@dominio nuevo@dominio   # cambia el correo de acceso
 php artisan crm:usuario eliminar correo@dominio
 ```
 

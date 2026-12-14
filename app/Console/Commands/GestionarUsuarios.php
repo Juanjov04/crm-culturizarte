@@ -19,6 +19,7 @@ use function Laravel\Prompts\text;
  *   php artisan crm:usuario listar
  *   php artisan crm:usuario crear              crea o actualiza una cuenta (nombre, correo, rol y contraseña)
  *   php artisan crm:usuario clave {correo}     cambia la contraseña
+ *   php artisan crm:usuario correo {correo} {nuevo}  cambia el correo de acceso
  *   php artisan crm:usuario eliminar {correo}  borra una cuenta sin visitas registradas
  *
  * Las contraseñas se escriben ocultas y nunca se muestran. Al cambiarlas se cierran las
@@ -27,10 +28,11 @@ use function Laravel\Prompts\text;
 class GestionarUsuarios extends Command
 {
     protected $signature = 'crm:usuario
-        {accion=listar : listar, crear, clave o eliminar}
-        {correo? : Correo de la cuenta (para clave y eliminar)}';
+        {accion=listar : listar, crear, clave, correo o eliminar}
+        {correo? : Correo de la cuenta (para clave, correo y eliminar)}
+        {nuevo? : Nuevo correo (para correo)}';
 
-    protected $description = 'Crear, listar y eliminar cuentas del CRM o cambiar su contraseña';
+    protected $description = 'Crear, listar y eliminar cuentas del CRM o cambiar su correo y contraseña';
 
     private const ROLES = ['Administrador', 'Gerente', 'Asesor'];
 
@@ -40,8 +42,9 @@ class GestionarUsuarios extends Command
             'listar' => $this->listar(),
             'crear' => $this->crear(),
             'clave' => $this->cambiarClave(),
+            'correo' => $this->cambiarCorreo(),
             'eliminar' => $this->eliminar(),
-            default => $this->fallar('Acción no válida. Usa: listar, crear, clave o eliminar.'),
+            default => $this->fallar('Acción no válida. Usa: listar, crear, clave, correo o eliminar.'),
         };
     }
 
@@ -110,6 +113,30 @@ class GestionarUsuarios extends Command
         $usuario->tokens()->delete();
 
         $this->info("Contraseña de {$usuario->email} actualizada. Debe volver a iniciar sesión en la app.");
+
+        return self::SUCCESS;
+    }
+
+    private function cambiarCorreo(): int
+    {
+        $usuario = $this->buscar();
+        if (! $usuario) {
+            return self::FAILURE;
+        }
+
+        $nuevo = strtolower(trim($this->argument('nuevo') ?? text(label: 'Nuevo correo', required: true)));
+        if (! filter_var($nuevo, FILTER_VALIDATE_EMAIL)) {
+            return $this->fallar("{$nuevo} no es un correo válido.");
+        }
+        if (User::where('email', $nuevo)->whereKeyNot($usuario->id)->exists()) {
+            return $this->fallar("Ya existe otra cuenta con el correo {$nuevo}.");
+        }
+
+        $anterior = $usuario->email;
+        $usuario->forceFill(['email' => $nuevo, 'email_verified_at' => now()])->save();
+        $usuario->tokens()->delete();
+
+        $this->info("Correo cambiado de {$anterior} a {$nuevo}. Desde ahora inicia sesión con el nuevo correo.");
 
         return self::SUCCESS;
     }

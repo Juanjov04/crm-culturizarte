@@ -86,6 +86,20 @@ class GestionarUsuariosTest extends CrmTestCase
         $this->assertDatabaseMissing('users', ['email' => 'gerente@culturizarte.test']);
     }
 
+    public function test_cambia_el_correo_de_acceso(): void
+    {
+        $admin = User::factory()->create(['email' => 'admin@culturizarte.test'])->assignRole('Administrador');
+        User::factory()->create(['email' => 'ocupado@correo.com']);
+
+        $this->artisan('crm:usuario correo admin@culturizarte.test ocupado@correo.com')->assertFailed();
+        $this->artisan('crm:usuario correo admin@culturizarte.test no-es-correo')->assertFailed();
+
+        $this->artisan('crm:usuario correo admin@culturizarte.test Nuevo.Admin@Correo.com')->assertSuccessful();
+
+        $this->assertSame('nuevo.admin@correo.com', $admin->fresh()->email);
+        $this->assertTrue($admin->fresh()->hasRole('Administrador'));
+    }
+
     public function test_lista_las_cuentas_y_marca_las_de_demostracion(): void
     {
         User::factory()->create(['email' => 'admin@culturizarte.test'])->assignRole('Administrador');
