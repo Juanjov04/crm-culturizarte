@@ -7,6 +7,7 @@ use App\Http\Controllers\Web\IndicadoresController;
 use App\Http\Controllers\Web\InstitucionController;
 use App\Http\Controllers\Web\InventarioController;
 use App\Http\Controllers\Web\ProductoController;
+use App\Http\Controllers\Web\UsuarioController;
 use App\Http\Controllers\Web\VisitaController;
 use Illuminate\Support\Facades\Route;
 
@@ -32,6 +33,9 @@ Route::middleware(['auth', 'verified', 'role:Administrador'])->group(function ()
     // Sprint 5: catálogo de textos y asignación de muestras a asesores.
     Route::resource('productos', ProductoController::class)->except(['show', 'destroy']);
     Route::post('inventario/asignaciones', [InventarioController::class, 'store'])->name('inventario.store');
+
+    // Cuentas del CRM: el administrador las crea con correo, contraseña y rol.
+    Route::resource('usuarios', UsuarioController::class)->except(['show']);
 });
 
 // Sprint 7 (RF-04): indicadores, solo Gerente y Administrador.

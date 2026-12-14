@@ -34,8 +34,6 @@ class GestionarUsuarios extends Command
 
     protected $description = 'Crear, listar y eliminar cuentas del CRM o cambiar su correo y contraseña';
 
-    private const ROLES = ['Administrador', 'Gerente', 'Asesor'];
-
     public function handle(): int
     {
         return match ($this->argument('accion')) {
@@ -79,7 +77,7 @@ class GestionarUsuarios extends Command
         $nombre = text(label: 'Nombre completo', default: $usuario->name ?? '', required: true);
         $rol = select(
             label: 'Rol',
-            options: self::ROLES,
+            options: User::ROLES,
             default: $usuario?->roles->first()?->name ?? 'Asesor',
         );
         $clave = $this->pedirClave($usuario !== null);

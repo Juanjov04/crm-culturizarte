@@ -8,7 +8,7 @@ Este manual explica el uso del CRM a cada perfil de la editorial:
 | **Gerente** (Gerencia Comercial) | Portal web | Panel de indicadores y auditoría de visitas (solo consulta). |
 | **Asesor comercial** | App móvil (y portal web) | Agenda, registro de visitas y entrega de muestras, aunque no tenga internet. |
 
-Las cuentas las crea la empresa; no hay registro público. Un usuario sin perfil asignado no puede entrar.
+Las cuentas las crea el Administrador desde el menú **Administración → Usuarios**; no hay registro público. Un usuario sin perfil asignado no puede entrar.
 
 ---
 
@@ -82,7 +82,16 @@ Menú **Auditoría de visitas** (Administrador y Gerente) o **Mis visitas** (Ase
 - **Muestras:** solo físicas. Solo se pueden entregar textos del área del docente y con stock en el inventario del asesor.
 - **Cancelar cita:** desde el detalle de la cita, indicando el motivo.
 
-### 1.7 Indicadores (Administrador y Gerente)
+### 1.7 Usuarios (Administrador)
+
+Menú **Administración → Usuarios**.
+
+- **Nueva cuenta:** nombre completo, correo, rol (Administrador, Gerente o Asesor) y contraseña, escrita dos veces. La contraseña debe tener al menos 8 caracteres, con letras y números. La persona puede ingresar de inmediato al portal y a la app con ese correo y esa contraseña.
+- **Editar:** cambiar el nombre, el correo, el rol o la contraseña. Si la contraseña se deja vacía, se conserva la actual. Al cambiar el correo o la contraseña, se cierra la sesión de esa persona en la app.
+- **Eliminar:** solo se pueden eliminar cuentas sin visitas, citas ni muestras registradas, para no perder el historial. Para quitarle el acceso a alguien con historial, cámbiale la contraseña.
+- Un administrador no puede quitarse su propio rol ni eliminar su propia cuenta.
+
+### 1.8 Indicadores (Administrador y Gerente)
 
 Menú **Gestión comercial → Indicadores (BI)**.
 

@@ -16,6 +16,9 @@ class User extends Authenticatable
     use HasRoles;
     use Notifiable;
 
+    /** Roles del CRM que se pueden asignar a una cuenta. */
+    public const ROLES = ['Administrador', 'Gerente', 'Asesor'];
+
     protected $fillable = [
         'name',
         'email',
@@ -57,5 +60,16 @@ class User extends Authenticatable
     public function veTodo(): bool
     {
         return $this->hasAnyRole(['Administrador', 'Gerente']);
+    }
+
+    /**
+     * La cuenta tiene registros asociados (visitas, citas que agendó, muestras en
+     * su poder o asignaciones de stock); borrarla haría perder el historial.
+     */
+    public function tieneHistorial(): bool
+    {
+        return Visita::where('user_id', $this->id)->orWhere('creada_por', $this->id)->exists()
+            || AsignacionStock::where('asesor_id', $this->id)->orWhere('asignado_por', $this->id)->exists()
+            || $this->inventario()->where('cantidad', '>', 0)->exists();
     }
 }

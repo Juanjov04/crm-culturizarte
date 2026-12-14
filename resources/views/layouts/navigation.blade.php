@@ -87,6 +87,13 @@
             </x-sidebar-link>
             @endhasanyrole
         @endhasanyrole
+
+        @role('Administrador')
+            <p class="px-4 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Administración</p>
+            <x-sidebar-link icon="key" :href="route('usuarios.index')" :active="request()->routeIs('usuarios.*')">
+                Usuarios
+            </x-sidebar-link>
+        @endrole
     </nav>
 
 </aside>

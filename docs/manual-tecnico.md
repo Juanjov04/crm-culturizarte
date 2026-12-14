@@ -99,7 +99,7 @@ Usuarios de demostración (contraseña `password`): `admin@culturizarte.test`, `
 
 ### 2.3 Cuentas de usuario
 
-No hay registro público: las cuentas se gestionan desde la terminal del servidor. Las contraseñas se escriben ocultas y nunca se muestran.
+No hay registro público. El Administrador gestiona las cuentas desde el portal, en **Usuarios** (`UsuarioController`). También se pueden gestionar desde la terminal del servidor, por ejemplo para crear el primer administrador. Las contraseñas se escriben ocultas y nunca se muestran.
 
 ```bash
 php artisan crm:usuario listar                 # cuentas, rol y visitas (marca las de demostración)
