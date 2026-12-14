@@ -21,7 +21,7 @@
 		<Nullable>enable</Nullable>
 
 		<!-- Display name -->
-		<ApplicationTitle>CRM Culturizarte</ApplicationTitle>
+		<ApplicationTitle>Culturizarte</ApplicationTitle>
 
 		<!-- App Identifier -->
 		<ApplicationId>com.culturizarte.crm</ApplicationId>
