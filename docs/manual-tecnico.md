@@ -93,9 +93,24 @@ Usuarios de demostración (contraseña `password`): `admin@culturizarte.test`, `
    php artisan config:cache && php artisan route:cache && php artisan view:cache
    ```
 3. Asegurarse de que `storage/` y `bootstrap/cache/` tengan permisos de escritura.
-4. Crear los usuarios reales y asignar los roles (por ejemplo, con `php artisan tinker`). Borrar las cuentas de demostración.
+4. Crear los usuarios reales y borrar o convertir las cuentas de demostración (sección 2.3).
 5. Importar el kardex real (sección 4).
 6. Compilar la app móvil apuntando a la URL `https://` del servidor (sección 3).
+
+### 2.3 Cuentas de usuario
+
+No hay registro público: las cuentas se gestionan desde la terminal del servidor. Las contraseñas se escriben ocultas y nunca se muestran.
+
+```bash
+php artisan crm:usuario listar                 # cuentas, rol y visitas (marca las de demostración)
+php artisan crm:usuario crear                  # crea una cuenta, o la actualiza si el correo ya existe
+php artisan crm:usuario clave correo@dominio   # cambia la contraseña y cierra las sesiones de la app
+php artisan crm:usuario eliminar correo@dominio
+```
+
+- Las contraseñas deben tener al menos 8 caracteres, con letras y números.
+- Una cuenta con visitas no se borra, para no perder el historial.
+- Para convertir una cuenta de demostración con visitas en una real, se le cambia la contraseña con `clave`.
 
 ## 3. App móvil
 
