@@ -7,7 +7,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="text-xl font-bold text-slate-900">Agendar cita</h2>
-        <p class="text-sm text-slate-500">La cita queda pendiente en la agenda del asesor; al visitar al docente, se registra lo que ocurrió.</p>
+        <p class="text-sm text-slate-500">La cita queda pendiente en la agenda del asesor; al visitar al contacto, se registra lo que ocurrió.</p>
     </x-slot>
 
     <div>
@@ -47,9 +47,9 @@
                 </div>
 
                 <div>
-                    <x-input-label for="docente_id" value="Docente *" />
+                    <x-input-label for="docente_id" value="Contacto *" />
                     <select id="docente_id" name="docente_id" x-model="docente" :disabled="!institucion" class="mt-1 block w-full disabled:bg-gray-100" required>
-                        <option value="" x-text="institucion ? (docentes.length ? 'Seleccione un docente' : 'La institución no tiene docentes') : 'Primero elija la institución'"></option>
+                        <option value="" x-text="institucion ? (docentes.length ? 'Seleccione un contacto' : 'La institución no tiene contactos') : 'Primero elija la institución'"></option>
                         <template x-for="d in docentes" :key="d.id">
                             <option :value="d.id" x-text="d.nombre" :selected="String(d.id) === String(docente)"></option>
                         </template>

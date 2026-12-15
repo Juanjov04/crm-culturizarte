@@ -173,7 +173,7 @@ class RegistrarVisita
             $cantidad = (int) $muestra['cantidad'];
 
             if (! $producto->esCompatibleCon($docente)) {
-                $errores["muestras.{$i}.producto_id"] = "«{$producto->nombre_completo}» es del área {$producto->area} y no corresponde al área del docente ({$docente->area_asignatura}).";
+                $errores["muestras.{$i}.producto_id"] = "«{$producto->nombre_completo}» es del área {$producto->area} y no corresponde al área del contacto ({$docente->area_asignatura}).";
 
                 continue;
             }

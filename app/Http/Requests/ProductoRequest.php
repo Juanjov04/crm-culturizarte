@@ -40,6 +40,9 @@ class ProductoRequest extends FormRequest
             'nivel_educativo' => ['required', 'string', 'max:100'],
             'stock_actual' => ['required', 'integer', 'min:0', 'max:1000000'],
             'activo' => ['boolean'],
+            // Foto de la portada (opcional): JPG, PNG o WebP de hasta 5 MB.
+            'portada' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'quitar_portada' => ['boolean'],
         ];
     }
 

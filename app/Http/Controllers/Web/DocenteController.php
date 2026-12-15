@@ -79,7 +79,7 @@ class DocenteController extends Controller
 
         return redirect()
             ->route('instituciones.show', $docente->institucion_id)
-            ->with('status', "Docente {$docente->nombre_completo} registrado. Se agendó su primera cita con {$asesor->name} para el {$fecha}.");
+            ->with('status', "Contacto {$docente->nombre_completo} registrado. Se agendó su primera cita con {$asesor->name} para el {$fecha}.");
     }
 
     /**
@@ -111,18 +111,18 @@ class DocenteController extends Controller
 
         return redirect()
             ->route('docentes.index')
-            ->with('status', "Docente {$docente->nombre_completo} actualizado correctamente.");
+            ->with('status', "Contacto {$docente->nombre_completo} actualizado correctamente.");
     }
 
     public function destroy(Docente $docente): RedirectResponse
     {
         if ($docente->visitas()->exists()) {
-            return back()->with('warning', 'No se puede eliminar: el docente tiene visitas registradas.');
+            return back()->with('warning', 'No se puede eliminar: el contacto tiene visitas registradas.');
         }
 
         $docente->delete();
 
-        return back()->with('status', 'Docente eliminado.');
+        return back()->with('status', 'Contacto eliminado.');
     }
 
     /**

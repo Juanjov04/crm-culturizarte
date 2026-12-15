@@ -122,7 +122,7 @@
                         <th class="px-6 py-3">Fecha</th>
                         <th class="px-6 py-3">Estado</th>
                         @if ($esGerencia)<th class="px-6 py-3">Asesor</th>@endif
-                        <th class="px-6 py-3">Colegio y docente</th>
+                        <th class="px-6 py-3">Colegio y contacto</th>
                         <th class="px-6 py-3"></th>
                     </tr>
                 </thead>
@@ -165,7 +165,7 @@
                         <th class="px-6 py-3">Asesor</th>
                         <th class="px-6 py-3">Colegio</th>
                         <th class="px-6 py-3">Interés</th>
-                        <th class="px-6 py-3">Estado del docente</th>
+                        <th class="px-6 py-3">Estado del contacto</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">

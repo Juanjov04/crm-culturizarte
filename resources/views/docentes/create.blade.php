@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-xl font-bold text-slate-900">Nuevo docente</h2>
+        <h2 class="text-xl font-bold text-slate-900">Nuevo contacto</h2>
     </x-slot>
 
     <div>

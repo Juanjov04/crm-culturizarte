@@ -173,10 +173,11 @@ class CalidadTest extends CrmTestCase
     /** CP-RNF04-02: todas las páginas del portal, salvo las de acceso, exigen sesión iniciada. */
     public function test_rnf04_todas_las_paginas_del_portal_exigen_sesion(): void
     {
-        // Las únicas públicas son las de acceso (middleware "guest": login y recuperar contraseña).
+        // Las únicas públicas son las de acceso (middleware "guest": login y recuperar contraseña)
+        // y la imagen de la portada de un libro, que la app muestra sin sesión.
         $rutas = collect(Rutas::getRoutes()->getRoutes())->filter(fn (Route $r) => ! str_starts_with($r->uri(), 'api/')
             && ! in_array('guest', $r->gatherMiddleware(), true)
-            && ! in_array($r->uri(), ['/', 'up', 'sanctum/csrf-cookie', 'storage/{path}'], true));
+            && ! in_array($r->uri(), ['/', 'up', 'sanctum/csrf-cookie', 'storage/{path}', 'portadas/{producto}'], true));
 
         $this->assertNotEmpty($rutas);
 

@@ -18,7 +18,7 @@
 
             @if (! $institucion->activo && $institucion->docentes->isNotEmpty())
                 <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800" role="alert">
-                    Esta institución está inactiva y tiene {{ $institucion->docentes->count() }} docente(s) vinculado(s). No se podrán registrar visitas a estos docentes hasta reasignarlos.
+                    Esta institución está inactiva y tiene {{ $institucion->docentes->count() }} contacto(s) vinculado(s). No se podrán registrar visitas a estos contactos hasta reasignarlos.
                 </div>
             @endif
 
@@ -40,16 +40,16 @@
 
             <div class="card overflow-hidden">
                 <div class="flex items-center justify-between px-6 py-4">
-                    <h3 class="font-bold text-slate-900">Docentes vinculados ({{ $institucion->docentes->count() }})</h3>
+                    <h3 class="font-bold text-slate-900">Contactos vinculados ({{ $institucion->docentes->count() }})</h3>
                     @if ($institucion->activo)
-                        <a href="{{ route('docentes.create', ['institucion_id' => $institucion->id]) }}" class="text-sm font-medium text-indigo-600 hover:underline">+ Agregar docente</a>
+                        <a href="{{ route('docentes.create', ['institucion_id' => $institucion->id]) }}" class="text-sm font-medium text-indigo-600 hover:underline">+ Agregar contacto</a>
                     @endif
                 </div>
                 <div class="overflow-x-auto">
                     <table class="min-w-full text-sm">
                         <thead class="border-b border-slate-100 bg-slate-50/70 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                             <tr>
-                                <th class="px-5 py-3.5">Docente</th>
+                                <th class="px-5 py-3.5">Contacto</th>
                                 <th class="px-5 py-3.5">Área / asignatura</th>
                                 <th class="px-5 py-3.5">Teléfono</th>
                                 <th class="px-5 py-3.5">Correo</th>
@@ -69,7 +69,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="px-5 py-10 text-center text-gray-500">Aún no hay docentes vinculados.</td>
+                                    <td colspan="5" class="px-5 py-10 text-center text-gray-500">Aún no hay contactos vinculados.</td>
                                 </tr>
                             @endforelse
                         </tbody>

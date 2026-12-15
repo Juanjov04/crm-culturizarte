@@ -95,6 +95,10 @@ public class Producto
     [JsonPropertyName("nivel_educativo")] public string NivelEducativo { get; set; } = "";
     [JsonPropertyName("stock_asesor")] public int StockAsesor { get; set; }
     [JsonPropertyName("stock_bodega")] public int StockBodega { get; set; }
+    [JsonPropertyName("portada_url")] public string? PortadaUrl { get; set; }
+
+    public bool TienePortada => !string.IsNullOrWhiteSpace(PortadaUrl);
+    public bool SinPortada => !TienePortada;
 
     public string Detalle => string.IsNullOrWhiteSpace(Edicion)
         ? $"{Serie} · {NivelEducativo} · {Area}"

@@ -5,7 +5,7 @@
 
     <div>
         <div class="max-w-3xl mx-auto">
-            <form method="POST" action="{{ route('productos.update', $producto) }}" class="card p-6">
+            <form method="POST" action="{{ route('productos.update', $producto) }}" enctype="multipart/form-data" class="card p-6">
                 @csrf
                 @method('PUT')
                 @include('productos._form')

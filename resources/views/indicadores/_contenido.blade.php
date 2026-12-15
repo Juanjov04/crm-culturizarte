@@ -46,7 +46,7 @@
     </div>
     <div class="card p-5 break-inside-avoid">
         <h3 class="font-bold text-slate-900">Muestras por serie</h3>
-        <p class="text-xs text-slate-500">Unidades entregadas a docentes.</p>
+        <p class="text-xs text-slate-500">Unidades entregadas a contactos.</p>
         <div class="mt-4 h-64"><canvas data-grafico="series" data-animar="{{ $animar }}" data-datos='@json($graficos['series'])' aria-label="Muestras por serie"></canvas></div>
     </div>
     <div class="card p-5 lg:col-span-3 break-inside-avoid">

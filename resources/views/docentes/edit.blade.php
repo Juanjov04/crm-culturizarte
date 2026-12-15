@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-xl font-bold text-slate-900">Editar docente</h2>
+        <h2 class="text-xl font-bold text-slate-900">Editar contacto</h2>
     </x-slot>
 
     <div>
@@ -19,10 +19,10 @@
             </form>
 
             <form method="POST" action="{{ route('docentes.destroy', $docente) }}" class="mt-6 text-right"
-                onsubmit="return confirm('¿Eliminar este docente?');">
+                onsubmit="return confirm('¿Eliminar este contacto?');">
                 @csrf
                 @method('DELETE')
-                <x-danger-button>Eliminar docente</x-danger-button>
+                <x-danger-button>Eliminar contacto</x-danger-button>
             </form>
         </div>
     </div>

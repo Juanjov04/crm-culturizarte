@@ -22,8 +22,8 @@
                         <Label Text="Institución" Style="{StaticResource Etiqueta}" />
                         <Picker x:Name="InstitucionPicker" Title="Selecciona la institución"
                                 ItemDisplayBinding="{Binding Descripcion}" SelectedIndexChanged="OnInstitucionCambiada" />
-                        <Label Text="Docente" Style="{StaticResource Etiqueta}" />
-                        <Picker x:Name="DocentePicker" Title="Selecciona el docente"
+                        <Label Text="Contacto" Style="{StaticResource Etiqueta}" />
+                        <Picker x:Name="DocentePicker" Title="Selecciona el contacto"
                                 ItemDisplayBinding="{Binding Descripcion}" IsEnabled="False" />
                         <!-- Observación del jurado: una cita nueva no puede tener fecha ni hora anteriores. -->
                         <Label Text="Fecha y hora" Style="{StaticResource Etiqueta}" />

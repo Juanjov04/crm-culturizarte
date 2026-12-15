@@ -19,7 +19,7 @@
             </form>
 
             <form method="POST" action="{{ route('instituciones.destroy', $institucion) }}" class="mt-6 text-right"
-                onsubmit="return confirm('¿Eliminar esta institución y sus docentes?');">
+                onsubmit="return confirm('¿Eliminar esta institución y sus contactos?');">
                 @csrf
                 @method('DELETE')
                 <x-danger-button>Eliminar institución</x-danger-button>

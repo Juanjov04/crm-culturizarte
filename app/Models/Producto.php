@@ -26,6 +26,18 @@ class Producto extends Model
         ];
     }
 
+    /**
+     * Dirección de la foto de la portada, o null si no tiene. Se sirve con la
+     * misma dirección que usó el cliente (portal o app), y el parámetro "v"
+     * obliga a recargarla cuando cambia la foto.
+     */
+    public function getPortadaUrlAttribute(): ?string
+    {
+        return $this->portada
+            ? route('productos.portada', ['producto' => $this->id, 'v' => substr(md5($this->portada), 0, 8)])
+            : null;
+    }
+
     /** Título con la edición, para distinguir textos del mismo grado. */
     public function getNombreCompletoAttribute(): string
     {

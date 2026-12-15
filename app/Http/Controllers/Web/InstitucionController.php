@@ -78,7 +78,7 @@ class InstitucionController extends Controller
         // RF-05: si el colegio pasa a inactivo se alerta sobre el estado de sus docentes.
         $totalDocentes = $institucion->docentes()->count();
         if ($estabaActiva && ! $institucion->activo && $totalDocentes > 0) {
-            $redirect->with('warning', "La institución quedó inactiva y tiene {$totalDocentes} docente(s) vinculado(s). Reasígnelos a otra institución activa para poder registrarles visitas.");
+            $redirect->with('warning', "La institución quedó inactiva y tiene {$totalDocentes} contacto(s) vinculado(s). Reasígnelos a otra institución activa para poder registrarles visitas.");
         }
 
         return $redirect;

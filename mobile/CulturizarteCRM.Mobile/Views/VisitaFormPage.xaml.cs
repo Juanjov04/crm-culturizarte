@@ -114,7 +114,7 @@ public partial class VisitaFormPage : ContentPage
         if (DocentePicker.SelectedItem is not Docente docente)
         {
             MuestraForm.IsVisible = false;
-            MuestrasAyudaLabel.Text = "Elige el docente para ver los textos compatibles con su área.";
+            MuestrasAyudaLabel.Text = "Elige el contacto para ver los textos compatibles con su área.";
             MuestrasAyudaLabel.IsVisible = true;
             return;
         }
@@ -193,14 +193,14 @@ public partial class VisitaFormPage : ContentPage
 
         if (DocentePicker.SelectedItem is not Docente docente)
         {
-            MostrarError("Selecciona el docente visitado.");
+            MostrarError("Selecciona el contacto visitado.");
             return;
         }
 
         // Todos los campos son obligatorios.
         if (InteresPicker.SelectedIndex < 0 || EstadoPicker.SelectedIndex < 0)
         {
-            MostrarError("Selecciona el nivel de interés y el estado del docente.");
+            MostrarError("Selecciona el nivel de interés y el estado del contacto.");
             return;
         }
 

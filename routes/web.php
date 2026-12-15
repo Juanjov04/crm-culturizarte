@@ -11,6 +11,9 @@ use App\Http\Controllers\Web\UsuarioController;
 use App\Http\Controllers\Web\VisitaController;
 use Illuminate\Support\Facades\Route;
 
+// Portada de un libro: pública para que la app móvil la muestre (solo la imagen).
+Route::get('portadas/{producto}', [ProductoController::class, 'portada'])->name('productos.portada');
+
 // La raíz lleva al acceso del portal CRM; si ya hay sesión, el middleware "guest" envía al dashboard.
 Route::redirect('/', '/login');
 
@@ -55,6 +58,11 @@ Route::middleware(['auth', 'verified', 'role:Administrador|Asesor'])->group(func
 
     // Sprint 5: inventario de muestras (el asesor ve el suyo; el administrador, el de todos).
     Route::get('inventario', [InventarioController::class, 'index'])->name('inventario.index');
+});
+
+// Galería de libros con sus portadas, para todos los perfiles.
+Route::middleware(['auth', 'verified', 'role:Administrador|Asesor|Gerente'])->group(function () {
+    Route::get('galeria', [ProductoController::class, 'galeria'])->name('productos.galeria');
 });
 
 // Va después del registro de visitas para que "visitas/create" no se tome como {visita}.

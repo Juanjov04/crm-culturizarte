@@ -59,7 +59,7 @@ public partial class ProgramarCitaPage : ContentPage
 
         if (DocentePicker.SelectedItem is not Docente docente)
         {
-            MostrarError("Selecciona el docente.");
+            MostrarError("Selecciona el contacto.");
             return;
         }
 

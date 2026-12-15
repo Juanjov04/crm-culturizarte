@@ -1,9 +1,9 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="text-xl font-bold text-slate-900">Docentes</h2>
+            <h2 class="text-xl font-bold text-slate-900">Contactos</h2>
             <a href="{{ route('docentes.create') }}" class="btn-primary">
-                + Nuevo docente
+                + Nuevo contacto
             </a>
         </div>
     </x-slot>
@@ -27,7 +27,7 @@
                 <table class="min-w-full text-sm">
                     <thead class="border-b border-slate-100 bg-slate-50/70 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                         <tr>
-                            <th class="px-5 py-3.5">Docente</th>
+                            <th class="px-5 py-3.5">Contacto</th>
                             <th class="px-5 py-3.5">Cédula</th>
                             <th class="px-5 py-3.5">Área / asignatura</th>
                             <th class="px-5 py-3.5">Institución</th>
@@ -52,7 +52,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="px-5 py-10 text-center text-gray-500">No hay docentes registrados.</td>
+                                <td colspan="5" class="px-5 py-10 text-center text-gray-500">No hay contactos registrados.</td>
                             </tr>
                         @endforelse
                     </tbody>

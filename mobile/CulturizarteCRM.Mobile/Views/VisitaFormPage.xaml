@@ -31,18 +31,18 @@
                 <!-- Paso 1: selección del colegio y docente -->
                 <Border Style="{StaticResource Tarjeta}">
                     <VerticalStackLayout Spacing="4">
-                        <Label Text="PASO 1 · INSTITUCIÓN Y DOCENTE" Style="{StaticResource Paso}" />
+                        <Label Text="PASO 1 · INSTITUCIÓN Y CONTACTO" Style="{StaticResource Paso}" />
                         <!-- Si viene de una cita de la agenda, la institución y el docente ya están fijados. -->
                         <Label x:Name="CitaLabel" IsVisible="False" FontSize="13" TextColor="#1D4ED8" />
                         <Label Text="Institución" Style="{StaticResource Etiqueta}" />
                         <Picker x:Name="InstitucionPicker" Title="Selecciona la institución"
                                 ItemDisplayBinding="{Binding Descripcion}"
                                 SelectedIndexChanged="OnInstitucionCambiada" />
-                        <Label Text="Docente visitado" Style="{StaticResource Etiqueta}" />
-                        <Picker x:Name="DocentePicker" Title="Selecciona el docente visitado"
+                        <Label Text="Contacto visitado" Style="{StaticResource Etiqueta}" />
+                        <Picker x:Name="DocentePicker" Title="Selecciona el contacto visitado"
                                 ItemDisplayBinding="{Binding Descripcion}" IsEnabled="False"
                                 SelectedIndexChanged="OnDocenteCambiado" />
-                        <Label x:Name="SinDocentesLabel" Text="Esta institución no tiene docentes registrados."
+                        <Label x:Name="SinDocentesLabel" Text="Esta institución no tiene contactos registrados."
                                IsVisible="False" FontSize="13" TextColor="#B45309" />
                     </VerticalStackLayout>
                 </Border>
@@ -60,8 +60,8 @@
                         </Border>
                         <Label Text="Nivel de interés" Style="{StaticResource Etiqueta}" />
                         <Picker x:Name="InteresPicker" Title="Nivel de interés" />
-                        <Label Text="Estado del docente frente a la adopción" Style="{StaticResource Etiqueta}" />
-                        <Picker x:Name="EstadoPicker" Title="Estado del docente" />
+                        <Label Text="Estado del contacto frente a la adopción" Style="{StaticResource Etiqueta}" />
+                        <Picker x:Name="EstadoPicker" Title="Estado del contacto" />
                         <Label Text="Acuerdos alcanzados" Style="{StaticResource Etiqueta}" />
                         <Editor x:Name="AcuerdosEditor" Placeholder="Ej. Revisará muestras de Lengua 5.º EGB" AutoSize="TextChanges" MinimumHeightRequest="80" MaxLength="2000" />
                         <Label Text="Observaciones" Style="{StaticResource Etiqueta}" />
@@ -73,7 +73,7 @@
                 <Border Style="{StaticResource Tarjeta}">
                     <VerticalStackLayout Spacing="4">
                         <Label Text="PASO 3 · ASIGNACIÓN DE MUESTRAS" Style="{StaticResource Paso}" />
-                        <Label x:Name="MuestrasAyudaLabel" Text="Elige el docente para ver los textos compatibles con su área."
+                        <Label x:Name="MuestrasAyudaLabel" Text="Elige el contacto para ver los textos compatibles con su área."
                                FontSize="13" TextColor="{StaticResource TextoSuave}" />
                         <VerticalStackLayout x:Name="MuestraForm" Spacing="4" IsVisible="False">
                             <Label Text="Texto escolar" Style="{StaticResource Etiqueta}" />

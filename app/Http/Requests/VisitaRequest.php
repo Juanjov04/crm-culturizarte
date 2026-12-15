@@ -120,10 +120,10 @@ class VisitaRequest extends FormRequest
     {
         return [
             'institucion_id' => 'institución',
-            'docente_id' => 'docente',
+            'docente_id' => 'contacto',
             'fecha_visita' => 'fecha de la visita',
             'nivel_interes' => 'nivel de interés',
-            'estado_adopcion' => 'estado del docente frente a la adopción',
+            'estado_adopcion' => 'estado del contacto frente a la adopción',
             'acuerdos' => 'acuerdos alcanzados',
             'motivo_cancelacion' => 'motivo de la cancelación',
             'muestras.*.producto_id' => 'texto escolar',

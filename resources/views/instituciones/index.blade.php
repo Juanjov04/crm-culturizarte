@@ -36,7 +36,7 @@
                             <th class="px-5 py-3.5">Nombre</th>
                             <th class="px-5 py-3.5">Tipo</th>
                             <th class="px-5 py-3.5">Ciudad</th>
-                            <th class="px-5 py-3.5 text-center">Docentes</th>
+                            <th class="px-5 py-3.5 text-center">Contactos</th>
                             <th class="px-5 py-3.5">Estado</th>
                             <th class="px-5 py-3.5 text-right">Acciones</th>
                         </tr>

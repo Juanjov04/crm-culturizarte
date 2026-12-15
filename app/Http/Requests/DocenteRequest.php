@@ -58,8 +58,8 @@ class DocenteRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'institucion_id.exists' => 'El docente debe asignarse a una institución activa.',
-            'cedula.unique' => 'Ya existe un docente con esta cédula.',
+            'institucion_id.exists' => 'El contacto debe asignarse a una institución activa.',
+            'cedula.unique' => 'Ya existe un contacto con esta cédula.',
             'cedula.digits' => 'La cédula debe tener 10 números, sin letras ni símbolos.',
             'telefono.regex' => 'El teléfono debe tener 9 o 10 números (fijo o celular), sin letras ni símbolos.',
             'asesor_id.exists' => 'Seleccione un asesor comercial.',

@@ -61,7 +61,7 @@
         {{-- Observación del jurado (TITA2): la primera cita se genera al registrar el docente. --}}
         <div class="sm:col-span-2 mt-2 rounded-xl border border-slate-200 bg-slate-50 p-4">
             <p class="text-xs font-bold uppercase tracking-wider text-brand-600">Primera cita</p>
-            <p class="mt-1 text-xs text-slate-500">Se agenda automáticamente para el asesor; él la verá en su agenda y la registrará al visitar al docente.</p>
+            <p class="mt-1 text-xs text-slate-500">Se agenda automáticamente para el asesor; él la verá en su agenda y la registrará al visitar al contacto.</p>
             <div class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                     <x-input-label for="asesor_id" value="Asesor asignado *" />

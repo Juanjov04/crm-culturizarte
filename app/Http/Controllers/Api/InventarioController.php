@@ -45,6 +45,7 @@ class InventarioController extends Controller
                 'nivel_educativo' => $p->nivel_educativo,
                 'stock_asesor' => (int) ($stock[$p->id] ?? 0),
                 'stock_bodega' => $p->stock_actual,
+                'portada_url' => $p->portada_url,
             ]);
 
         return $this->successResponse($productos);

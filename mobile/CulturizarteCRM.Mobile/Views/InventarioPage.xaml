@@ -18,9 +18,19 @@
                 </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="m:Producto">
-                        <Border Margin="0,6" Padding="16" StrokeShape="RoundRectangle 16"
+                        <Border Margin="0,6" Padding="12" StrokeShape="RoundRectangle 16"
                                 BackgroundColor="White" Stroke="{StaticResource Borde}">
-                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="4">
+                            <Grid ColumnDefinitions="68,*" ColumnSpacing="12">
+                            <!-- Foto de la portada del libro (o un recuadro si aún no tiene). -->
+                            <Border WidthRequest="68" HeightRequest="90" StrokeShape="RoundRectangle 8" StrokeThickness="0"
+                                    BackgroundColor="#F1F5F9" VerticalOptions="Start">
+                                <Grid>
+                                    <Image Source="{Binding PortadaUrl}" Aspect="AspectFill" IsVisible="{Binding TienePortada}" />
+                                    <Label Text="Sin foto" FontSize="10" TextColor="#94A3B8" HorizontalOptions="Center"
+                                           VerticalOptions="Center" IsVisible="{Binding SinPortada}" />
+                                </Grid>
+                            </Border>
+                            <Grid Grid.Column="1" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="4">
                                 <Label Text="{Binding Titulo}" FontAttributes="Bold" FontSize="15"
                                        TextColor="{StaticResource TextoFuerte}" />
                                 <Border Grid.Column="1" Padding="10,3" StrokeShape="RoundRectangle 10" StrokeThickness="0"
@@ -41,6 +51,7 @@
                                 <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Detalle}" FontSize="13"
                                        TextColor="{StaticResource TextoSuave}" />
                                 <Label Grid.Row="2" Grid.Column="1" Text="{Binding BodegaTexto}" FontSize="12" TextColor="#94A3B8" />
+                            </Grid>
                             </Grid>
                         </Border>
                     </DataTemplate>

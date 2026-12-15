@@ -3,6 +3,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 class="text-xl font-bold text-slate-900">Catálogo de textos escolares</h2>
             <div class="flex items-center gap-3">
+                <a href="{{ route('productos.galeria') }}" class="text-sm font-medium text-indigo-600 hover:underline">Ver galería</a>
                 <a href="{{ route('inventario.index') }}" class="text-sm font-medium text-indigo-600 hover:underline">Asignar muestras a asesores</a>
                 <a href="{{ route('productos.create') }}" class="btn-primary">+ Nuevo texto</a>
             </div>
@@ -28,6 +29,7 @@
                 <table class="min-w-full text-sm">
                     <thead class="border-b border-slate-100 bg-slate-50/70 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                         <tr>
+                            <th class="px-5 py-3.5">Foto</th>
                             <th class="px-5 py-3.5 whitespace-nowrap">SKU / ISBN</th>
                             <th class="px-5 py-3.5">Título</th>
                             <th class="px-5 py-3.5">Serie</th>
@@ -42,6 +44,13 @@
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($productos as $producto)
                             <tr>
+                                <td class="px-5 py-2">
+                                    @if ($producto->portada_url)
+                                        <img src="{{ $producto->portada_url }}" alt="" class="h-14 w-11 rounded object-cover ring-1 ring-slate-200">
+                                    @else
+                                        <div class="flex h-14 w-11 items-center justify-center rounded bg-slate-100 text-[10px] text-slate-400">Sin foto</div>
+                                    @endif
+                                </td>
                                 <td class="px-5 py-3.5 font-mono whitespace-nowrap">{{ $producto->codigo_isbn }}</td>
                                 <td class="px-5 py-3.5 font-medium text-gray-900">{{ $producto->titulo }}@if ($producto->edicion)<span class="block text-xs font-normal text-slate-500">{{ $producto->edicion }}</span>@endif</td>
                                 <td class="px-5 py-3.5">{{ $producto->serie }}</td>
@@ -58,7 +67,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="9" class="px-5 py-10 text-center text-gray-500">No hay textos en el catálogo.</td>
+                                <td colspan="10" class="px-5 py-10 text-center text-gray-500">No hay textos en el catálogo.</td>
                             </tr>
                         @endforelse
                     </tbody>

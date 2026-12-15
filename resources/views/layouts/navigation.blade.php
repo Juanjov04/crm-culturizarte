@@ -63,9 +63,9 @@
                 Instituciones
             </x-sidebar-link>
             <x-sidebar-link icon="users" :href="route('docentes.index')" :active="request()->routeIs('docentes.*')">
-                Docentes
+                Contactos
             </x-sidebar-link>
-            <x-sidebar-link icon="book" :href="route('productos.index')" :active="request()->routeIs('productos.*')">
+            <x-sidebar-link icon="book" :href="route('productos.index')" :active="request()->routeIs('productos.*') && ! request()->routeIs('productos.galeria')">
                 Catálogo de textos
             </x-sidebar-link>
         @endrole
@@ -86,6 +86,9 @@
                 {{ $esAdmin ? 'Inventario de muestras' : 'Mi inventario' }}
             </x-sidebar-link>
             @endhasanyrole
+            <x-sidebar-link icon="photo" :href="route('productos.galeria')" :active="request()->routeIs('productos.galeria')">
+                Galería de libros
+            </x-sidebar-link>
         @endhasanyrole
 
         @role('Administrador')

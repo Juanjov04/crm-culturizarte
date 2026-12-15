@@ -59,7 +59,7 @@
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div class="card p-5">
-                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Docente</p>
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Contacto</p>
                     <p class="mt-1 font-medium text-gray-900">{{ $visita->docente?->nombre_completo ?? '—' }}</p>
                     <p class="text-sm text-gray-600">{{ $visita->docente?->area_asignatura }}</p>
                 </div>

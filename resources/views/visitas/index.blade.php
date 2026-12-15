@@ -81,9 +81,9 @@
                             <th class="px-5 py-3.5">Estado</th>
                             <th class="px-5 py-3.5">Asesor</th>
                             <th class="px-5 py-3.5">Institución</th>
-                            <th class="px-5 py-3.5">Docente</th>
+                            <th class="px-5 py-3.5">Contacto</th>
                             <th class="px-5 py-3.5">Interés</th>
-                            <th class="px-5 py-3.5">Estado docente</th>
+                            <th class="px-5 py-3.5">Estado del contacto</th>
                             <th class="px-5 py-3.5">Origen</th>
                             <th class="px-5 py-3.5"></th>
                         </tr>

@@ -55,7 +55,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="px-5 py-10 text-center text-gray-500">El docente aún no ha recibido muestras.</td>
+                                <td colspan="6" class="px-5 py-10 text-center text-gray-500">El contacto aún no ha recibido muestras.</td>
                             </tr>
                         @endforelse
                     </tbody>

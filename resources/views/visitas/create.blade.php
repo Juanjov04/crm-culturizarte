@@ -36,7 +36,7 @@
                 <input type="hidden" name="estado" value="realizada">
 
                 <fieldset class="space-y-4">
-                    <legend class="text-xs font-bold uppercase tracking-wider text-brand-600">1. Institución y docente</legend>
+                    <legend class="text-xs font-bold uppercase tracking-wider text-brand-600">1. Institución y contacto</legend>
 
                     @if ($cita)
                         {{-- La cita ya fija la institución y el docente: solo se registra lo ocurrido. --}}
@@ -63,10 +63,10 @@
                     </div>
 
                     <div>
-                        <x-input-label for="docente_id" value="Docente visitado *" />
+                        <x-input-label for="docente_id" value="Contacto visitado *" />
                         <select id="docente_id" name="docente_id" x-model="docente" :disabled="!institucion" @change="muestras = []"
                             class="mt-1 block w-full disabled:bg-gray-100" required>
-                            <option value="" x-text="institucion ? (docentes.length ? 'Seleccione un docente' : 'La institución no tiene docentes') : 'Primero elija la institución'"></option>
+                            <option value="" x-text="institucion ? (docentes.length ? 'Seleccione un contacto' : 'La institución no tiene contactos') : 'Primero elija la institución'"></option>
                             <template x-for="d in docentes" :key="d.id">
                                 <option :value="d.id" x-text="d.nombre" :selected="String(d.id) === String(docente)"></option>
                             </template>
@@ -99,7 +99,7 @@
                             <x-input-error :messages="$errors->get('nivel_interes')" class="mt-2" />
                         </div>
                         <div>
-                            <x-input-label for="estado_adopcion" value="Estado del docente *" />
+                            <x-input-label for="estado_adopcion" value="Estado del contacto *" />
                             <select id="estado_adopcion" name="estado_adopcion" class="mt-1 block w-full" required>
                                 @foreach ($estados as $estado)
                                     <option value="{{ $estado }}" @selected(old('estado_adopcion', 'prospecto') === $estado)>{{ ucfirst($estado) }}</option>
@@ -126,8 +126,8 @@
                 <fieldset class="space-y-4">
                     <legend class="text-xs font-bold uppercase tracking-wider text-brand-600">3. Asignación de muestras</legend>
 
-                    <p x-show="!docente" class="text-sm text-slate-500">Elija primero el docente para ver los textos compatibles con su área.</p>
-                    <p x-show="docente && compatibles.length === 0" class="text-sm text-amber-700">No hay textos del catálogo para el área de este docente.</p>
+                    <p x-show="!docente" class="text-sm text-slate-500">Elija primero el contacto para ver los textos compatibles con su área.</p>
+                    <p x-show="docente && compatibles.length === 0" class="text-sm text-amber-700">No hay textos del catálogo para el área de este contacto.</p>
 
                     <template x-for="(m, i) in muestras" :key="i">
                         <div class="grid grid-cols-12 items-start gap-3 rounded-xl border border-slate-200 p-3">
