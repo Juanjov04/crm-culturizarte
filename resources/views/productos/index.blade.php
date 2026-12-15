@@ -3,7 +3,6 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 class="text-xl font-bold text-slate-900">Catálogo de textos escolares</h2>
             <div class="flex items-center gap-3">
-                <a href="{{ route('productos.galeria') }}" class="text-sm font-medium text-indigo-600 hover:underline">Ver galería</a>
                 <a href="{{ route('inventario.index') }}" class="text-sm font-medium text-indigo-600 hover:underline">Asignar muestras a asesores</a>
                 <a href="{{ route('productos.create') }}" class="btn-primary">+ Nuevo texto</a>
             </div>

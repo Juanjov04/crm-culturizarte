@@ -60,11 +60,6 @@ Route::middleware(['auth', 'verified', 'role:Administrador|Asesor'])->group(func
     Route::get('inventario', [InventarioController::class, 'index'])->name('inventario.index');
 });
 
-// Galería de libros con sus portadas, para todos los perfiles.
-Route::middleware(['auth', 'verified', 'role:Administrador|Asesor|Gerente'])->group(function () {
-    Route::get('galeria', [ProductoController::class, 'galeria'])->name('productos.galeria');
-});
-
 // Va después del registro de visitas para que "visitas/create" no se tome como {visita}.
 // Sprint 4: visitas comerciales (administrador y gerente auditan todas, asesor ve las suyas).
 Route::middleware(['auth', 'verified', 'role:Administrador|Asesor|Gerente'])->group(function () {

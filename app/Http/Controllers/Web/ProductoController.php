@@ -75,30 +75,6 @@ class ProductoController extends Controller
     }
 
     /**
-     * Galería de libros con sus portadas (todos los perfiles la consultan).
-     */
-    public function galeria(Request $request): View
-    {
-        $buscar = trim((string) $request->query('buscar'));
-        $serie = $request->query('serie');
-
-        $productos = Producto::activos()
-            ->when($buscar !== '', fn ($q) => $q->where(function ($w) use ($buscar) {
-                $w->where('titulo', 'like', "%{$buscar}%")
-                    ->orWhere('edicion', 'like', "%{$buscar}%")
-                    ->orWhere('area', 'like', "%{$buscar}%")
-                    ->orWhere('nivel_educativo', 'like', "%{$buscar}%");
-            }))
-            ->when(in_array($serie, Producto::SERIES, true), fn ($q) => $q->where('serie', $serie))
-            ->orderBy('serie')
-            ->orderBy('titulo')
-            ->paginate(24)
-            ->withQueryString();
-
-        return view('productos.galeria', compact('productos', 'buscar', 'serie'));
-    }
-
-    /**
      * Imagen de la portada. Es pública (no requiere sesión) para que la app
      * móvil la muestre; solo contiene la foto del libro.
      */

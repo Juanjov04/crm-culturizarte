@@ -66,7 +66,7 @@ Menú **Directorio B2B → Contactos**. Un contacto es la persona del colegio a 
   - Elegir el asesor, el texto y la cantidad. Se descuenta de bodega y se suma al inventario del asesor.
   - No se puede asignar más de lo que hay en bodega.
 - El asesor ve solo **Mi inventario**.
-- **Galería de libros:** enlace **Ver galería** en *Catálogo de textos*. Muestra las portadas de los textos activos, con búsqueda por título, área o grado y filtro por serie. Cada libro tiene **Agregar foto** o **Cambiar foto**. Al pulsar una portada (aquí o en la tabla del catálogo) se abre en grande.
+- Al pulsar la miniatura de una portada en la tabla del catálogo, se abre en grande.
 
 ### 1.6 Agenda y visitas
 

@@ -92,22 +92,10 @@ class PortadasTest extends CrmTestCase
             ->assertSessionHasErrors('portada');
     }
 
-    public function test_todos_los_perfiles_ven_la_galeria_pero_solo_el_administrador_cambia_fotos(): void
+    public function test_solo_el_administrador_cambia_fotos(): void
     {
-        $this->producto(['titulo' => 'Lecturas Mágicas 2']);
-
-        foreach (['Administrador', 'Gerente', 'Asesor'] as $rol) {
-            $respuesta = $this->actingAs($this->usuarioConRol($rol))->get(route('productos.galeria'))
-                ->assertOk()
-                ->assertSee('Lecturas Mágicas 2');
-
-            $rol === 'Administrador'
-                ? $respuesta->assertSee('Agregar foto')
-                : $respuesta->assertDontSee('Agregar foto');
-        }
-
         $this->actingAs($this->usuarioConRol('Asesor'))
-            ->put(route('productos.update', Producto::first()), $this->datosProducto())
+            ->put(route('productos.update', $this->producto()), $this->datosProducto())
             ->assertForbidden();
     }
 
@@ -116,7 +104,7 @@ class PortadasTest extends CrmTestCase
         $producto = $this->producto(['titulo' => 'Libro con foto', 'portada' => 'portadas/x.jpg']);
         $this->actingAs($this->usuarioConRol('Administrador'));
 
-        foreach ([route('productos.index'), route('productos.galeria')] as $pagina) {
+        foreach ([route('productos.index')] as $pagina) {
             $this->get($pagina)->assertOk()
                 ->assertSee("\$dispatch('ver-portada'", false)
                 ->assertSee($producto->portada_url, false)
