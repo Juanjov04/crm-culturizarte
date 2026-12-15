@@ -111,6 +111,19 @@ class PortadasTest extends CrmTestCase
             ->assertForbidden();
     }
 
+    public function test_al_pulsar_la_miniatura_se_ve_la_portada_en_grande(): void
+    {
+        $producto = $this->producto(['titulo' => 'Libro con foto', 'portada' => 'portadas/x.jpg']);
+        $this->actingAs($this->usuarioConRol('Administrador'));
+
+        foreach ([route('productos.index'), route('productos.galeria')] as $pagina) {
+            $this->get($pagina)->assertOk()
+                ->assertSee("\$dispatch('ver-portada'", false)
+                ->assertSee($producto->portada_url, false)
+                ->assertSee('@ver-portada.window', false);
+        }
+    }
+
     public function test_la_app_recibe_la_direccion_de_la_portada(): void
     {
         $conFoto = $this->producto(['portada' => 'portadas/prueba.jpg']);

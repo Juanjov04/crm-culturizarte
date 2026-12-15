@@ -46,7 +46,10 @@
                             <tr>
                                 <td class="px-5 py-2">
                                     @if ($producto->portada_url)
-                                        <img src="{{ $producto->portada_url }}" alt="" class="h-14 w-11 rounded object-cover ring-1 ring-slate-200">
+                                        <button type="button" title="Ver portada" class="block rounded transition hover:scale-105 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                                            @click="$dispatch('ver-portada', { src: @js($producto->portada_url), titulo: @js($producto->nombre_completo) })">
+                                            <img src="{{ $producto->portada_url }}" alt="Portada de {{ $producto->titulo }}" class="h-14 w-11 rounded object-cover ring-1 ring-slate-200">
+                                        </button>
                                     @else
                                         <div class="flex h-14 w-11 items-center justify-center rounded bg-slate-100 text-[10px] text-slate-400">Sin foto</div>
                                     @endif

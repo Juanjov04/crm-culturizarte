@@ -29,5 +29,6 @@
                 </main>
             </div>
         </div>
+        <x-visor-portada />
     </body>
 </html>
