@@ -84,6 +84,8 @@ Usuarios de demostración (contraseña `password`): `admin@culturizarte.test`, `
 
 `.env`, `.env.backup-*` y `.env.testing` están en `.gitignore`: **nunca** se suben credenciales.
 
+**API pública de Supabase cerrada:** la migración `2026_12_16_100000_cerrar_api_publica_de_supabase` activa RLS en todas las tablas de `public` y quita los permisos a los roles `anon` y `authenticated` (también para tablas futuras). El CRM no usa esa API: Laravel se conecta como `postgres`, que no se ve afectado. Si se agrega una tabla nueva, volver a revisar el *Security Advisor* de Supabase.
+
 ### 2.2 Puesta en producción (checklist)
 
 1. Configurar `APP_ENV=production`, `APP_DEBUG=false` y `APP_URL=https://…`. El sitio debe servirse con un certificado TLS 1.2 o superior.
