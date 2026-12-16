@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -18,7 +18,6 @@ public class ApiException(string message, HttpStatusCode? status = null) : Excep
 /// </summary>
 public class ApiClient
 {
-    private const string ClaveUrl = "api_url";
     private const string ClaveToken = "api_token";
     private const string ClaveUsuario = "api_usuario";
 
@@ -28,15 +27,16 @@ public class ApiClient
     public Usuario? UsuarioActual { get; private set; }
 
     /// <summary>
-    /// URL del servidor. En el emulador de Android, 10.0.2.2 apunta al localhost de la PC.
+    /// URL del servidor. La versión final (Release) usa el portal publicado por HTTPS (RNF-04);
+    /// en desarrollo (Debug) usa el servidor local: en el emulador de Android, 10.0.2.2 es el localhost de la PC.
     /// </summary>
-    public string UrlBase
-    {
-        get => Preferences.Get(ClaveUrl, DeviceInfo.Platform == DevicePlatform.Android
-            ? "http://10.0.2.2:8000/api/v1/"
-            : "http://127.0.0.1:8000/api/v1/");
-        set => Preferences.Set(ClaveUrl, value.Trim().TrimEnd('/') + "/");
-    }
+#if DEBUG
+    public string UrlBase { get; } = DeviceInfo.Platform == DevicePlatform.Android
+        ? "http://10.0.2.2:8000/api/v1/"
+        : "http://127.0.0.1:8000/api/v1/";
+#else
+    public string UrlBase { get; } = "https://crm.culturizarte.ec/api/v1/";
+#endif
 
     public async Task<bool> RestaurarSesionAsync()
     {
