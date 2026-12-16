@@ -9,15 +9,15 @@ CRM para la gestión comercial de Culturizarte: instituciones educativas, docent
 
 ## Documentación
 
-- [Manual de usuario](docs/manual-usuario.md): portal web (Administrador, Gerente) y app móvil (Asesor).
+- [Manual de usuario](docs/manual-usuario.md): portal web (Gerente, Administrador) y app móvil (Asesor).
 - [Manual técnico](docs/manual-tecnico.md): arquitectura, instalación, despliegue, API y mantenimiento.
 - [Informe de pruebas](docs/informe-pruebas.md): caja negra, rendimiento, concurrencia y seguridad (ISO/IEC 25010).
 - [Plan de pruebas de aceptación (UAT)](docs/plan-uat.md): escenarios, encuesta y acta para usuarios de la editorial.
 
 ## Roles
 
-- **Administrador:** directorio B2B, catálogo, asignación de muestras, auditoría de visitas e indicadores.
-- **Gerente:** panel de indicadores (BI) y auditoría de visitas, sin administrar el directorio.
+- **Gerente:** directorio B2B, catálogo, asignación de muestras, auditoría de visitas e indicadores.
+- **Administrador:** panel de indicadores (BI) y auditoría de visitas, sin administrar el directorio.
 - **Asesor:** registra visitas y entrega muestras (web y app móvil, también sin conexión).
 
 Usuarios de demostración (`php artisan migrate --seed`, contraseña `password`): `admin@culturizarte.test`, `gerente@culturizarte.test`, `asesor@culturizarte.test`.

@@ -92,7 +92,7 @@ class ObservacionesJuradoTest extends CrmTestCase
     {
         $institucion = $this->institucion();
 
-        $this->actingAs($this->usuarioConRol('Administrador'))
+        $this->actingAs($this->usuarioConRol('Gerente'))
             ->post(route('docentes.store'), [
                 'institucion_id' => $institucion->id,
                 'nombres' => 'Luis',
@@ -138,7 +138,7 @@ class ObservacionesJuradoTest extends CrmTestCase
 
     public function test_institucion_guarda_provincia_y_ciudad_de_la_lista(): void
     {
-        $this->actingAs($this->usuarioConRol('Administrador'))
+        $this->actingAs($this->usuarioConRol('Gerente'))
             ->post(route('instituciones.store'), $this->datosInstitucion(['provincia' => 'Azuay', 'ciudad' => 'Cuenca']))
             ->assertSessionHasNoErrors();
 
@@ -147,7 +147,7 @@ class ObservacionesJuradoTest extends CrmTestCase
 
     public function test_rechaza_ciudad_mal_escrita_o_de_otra_provincia(): void
     {
-        $admin = $this->usuarioConRol('Administrador');
+        $admin = $this->usuarioConRol('Gerente');
 
         foreach ([
             ['provincia' => 'Pichincha', 'ciudad' => 'Quitoo'],
@@ -168,7 +168,7 @@ class ObservacionesJuradoTest extends CrmTestCase
 
     public function test_formulario_de_institucion_usa_menus(): void
     {
-        $this->actingAs($this->usuarioConRol('Administrador'))
+        $this->actingAs($this->usuarioConRol('Gerente'))
             ->get(route('instituciones.create'))
             ->assertOk()
             ->assertSee('<select id="provincia"', false)
@@ -180,7 +180,7 @@ class ObservacionesJuradoTest extends CrmTestCase
     {
         $institucion = $this->institucion();
 
-        $this->actingAs($this->usuarioConRol('Administrador'))
+        $this->actingAs($this->usuarioConRol('Gerente'))
             ->post(route('docentes.store'), ['institucion_id' => $institucion->id])
             ->assertSessionHasErrors(['nombres', 'apellidos', 'telefono', 'email', 'area_asignatura', 'asesor_id', 'fecha_cita'])
             // Observación del jurado (TITA2): la cédula no es obligatoria.
@@ -191,7 +191,7 @@ class ObservacionesJuradoTest extends CrmTestCase
     {
         $institucion = $this->institucion();
 
-        $this->actingAs($this->usuarioConRol('Administrador'))
+        $this->actingAs($this->usuarioConRol('Gerente'))
             ->post(route('docentes.store'), [
                 'institucion_id' => $institucion->id,
                 'nombres' => 'Luis',
@@ -206,7 +206,7 @@ class ObservacionesJuradoTest extends CrmTestCase
 
     public function test_formulario_de_docente_solo_permite_numeros_en_la_cedula(): void
     {
-        $this->actingAs($this->usuarioConRol('Administrador'))
+        $this->actingAs($this->usuarioConRol('Gerente'))
             ->get(route('docentes.create'))
             ->assertOk()
             ->assertSee("this.value.replace(/[^0-9]/g, '')", false)
@@ -215,7 +215,7 @@ class ObservacionesJuradoTest extends CrmTestCase
 
     public function test_institucion_exige_telefono_y_correo_y_telefono_sin_letras(): void
     {
-        $admin = $this->usuarioConRol('Administrador');
+        $admin = $this->usuarioConRol('Gerente');
         $datos = $this->datosInstitucion(['provincia' => 'Azuay', 'ciudad' => 'Cuenca']);
 
         $this->actingAs($admin)

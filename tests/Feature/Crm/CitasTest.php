@@ -12,7 +12,7 @@ use Laravel\Sanctum\Sanctum;
 
 /**
  * Observaciones del jurado (TITA2): la cita (visita programada) se separa de la
- * visita realizada, cada visita tiene estado de seguimiento y el administrador
+ * visita realizada, cada visita tiene estado de seguimiento y el gerente
  * ve planificadas frente a concretadas por asesor.
  */
 class CitasTest extends CrmTestCase
@@ -79,7 +79,7 @@ class CitasTest extends CrmTestCase
         $docente = $this->docente($institucion);
         $producto = $this->producto();
         $asesor = $this->usuarioConRol('Asesor');
-        app(AsignarStock::class)($this->usuarioConRol('Administrador'), $asesor, $producto, 4);
+        app(AsignarStock::class)($this->usuarioConRol('Gerente'), $asesor, $producto, 4);
         $cita = $this->cita($asesor->id, $institucion->id, $docente->id, now()->addHour());
         Sanctum::actingAs($asesor);
 
@@ -155,9 +155,9 @@ class CitasTest extends CrmTestCase
         $institucion = $this->institucion();
         $docente = $this->docente($institucion);
         $asesor = $this->usuarioConRol('Asesor');
-        $admin = $this->usuarioConRol('Administrador');
+        $admin = $this->usuarioConRol('Gerente');
 
-        // El administrador agenda la cita para el asesor.
+        // El gerente agenda la cita para el asesor.
         $this->actingAs($admin)->get(route('visitas.agendar'))->assertOk()->assertSee('Agendar cita');
         $this->actingAs($admin)->post(route('visitas.store'), [
             'estado' => 'programada',
@@ -217,7 +217,7 @@ class CitasTest extends CrmTestCase
         $this->assertSame(33.3, $fila->cumplimiento);
         $this->assertSame(1, $fila->vencidas);
 
-        $this->actingAs($this->usuarioConRol('Gerente'))
+        $this->actingAs($this->usuarioConRol('Administrador'))
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Asesor Uno')

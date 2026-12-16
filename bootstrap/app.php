@@ -25,7 +25,13 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         // RNF-04: HTTPS obligatorio en producción (también detrás de un proxy o balanceador).
-        $middleware->trustProxies(at: '*');
+        // Solo se confía en los proxies indicados en TRUSTED_PROXIES (IPs o rangos separados
+        // por comas, o "*" si el hosting no publica sus IPs). Sin valor no se confía en
+        // ninguno: así nadie puede falsificar su IP ni la dirección del sitio con cabeceras.
+        $proxies = array_filter(array_map('trim', explode(',', (string) env('TRUSTED_PROXIES', ''))));
+        if ($proxies !== []) {
+            $middleware->trustProxies(at: $proxies === ['*'] ? '*' : $proxies);
+        }
         $middleware->prepend(ExigirHttps::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

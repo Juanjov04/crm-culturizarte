@@ -60,7 +60,7 @@ class SincronizacionTest extends CrmTestCase
         $docente = $this->docente($institucion);
         $producto = $this->producto();
         $asesor = $this->usuarioConRol('Asesor');
-        app(AsignarStock::class)($this->usuarioConRol('Administrador'), $asesor, $producto, 5);
+        app(AsignarStock::class)($this->usuarioConRol('Gerente'), $asesor, $producto, 5);
         Sanctum::actingAs($asesor);
 
         $paquete = ['visitas' => [$this->visitaOffline($institucion->id, $docente->id, [

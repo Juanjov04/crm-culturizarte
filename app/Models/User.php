@@ -17,7 +17,7 @@ class User extends Authenticatable
     use Notifiable;
 
     /** Roles del CRM que se pueden asignar a una cuenta. */
-    public const ROLES = ['Administrador', 'Gerente', 'Asesor'];
+    public const ROLES = ['Gerente', 'Administrador', 'Asesor'];
 
     protected $fillable = [
         'name',
@@ -48,18 +48,18 @@ class User extends Authenticatable
         return $this->hasMany(InventarioAsesor::class);
     }
 
-    public function esAdministrador(): bool
+    public function esGerente(): bool
     {
-        return $this->hasRole('Administrador');
+        return $this->hasRole('Gerente');
     }
 
     /**
-     * Administrador y Gerente ven la gestión de todos los asesores (RF-04);
+     * Gerente y Administrador ven la gestión de todos los asesores (RF-04);
      * el asesor solo la suya.
      */
     public function veTodo(): bool
     {
-        return $this->hasAnyRole(['Administrador', 'Gerente']);
+        return $this->hasAnyRole(['Gerente', 'Administrador']);
     }
 
     /**

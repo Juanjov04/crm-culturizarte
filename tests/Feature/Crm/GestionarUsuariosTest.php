@@ -16,13 +16,13 @@ class GestionarUsuariosTest extends CrmTestCase
         $this->artisan('crm:usuario crear')
             ->expectsQuestion('Correo', 'Maria.Lopez@Culturizarte.com')
             ->expectsQuestion('Nombre completo', 'María López')
-            ->expectsChoice('Rol', 'Gerente', ['Administrador', 'Gerente', 'Asesor'])
+            ->expectsChoice('Rol', 'Administrador', ['Gerente', 'Administrador', 'Asesor'])
             ->expectsQuestion('Contraseña', 'Clave2026')
             ->expectsQuestion('Repite la contraseña', 'Clave2026')
             ->assertSuccessful();
 
         $usuario = User::where('email', 'maria.lopez@culturizarte.com')->firstOrFail();
-        $this->assertTrue($usuario->hasRole('Gerente'));
+        $this->assertTrue($usuario->hasRole('Administrador'));
         $this->assertTrue(Hash::check('Clave2026', $usuario->password));
         $this->assertNotNull($usuario->email_verified_at);
     }
@@ -32,7 +32,7 @@ class GestionarUsuariosTest extends CrmTestCase
         $this->artisan('crm:usuario crear')
             ->expectsQuestion('Correo', 'asesor1@culturizarte.com')
             ->expectsQuestion('Nombre completo', 'Asesor Uno')
-            ->expectsChoice('Rol', 'Asesor', ['Administrador', 'Gerente', 'Asesor'])
+            ->expectsChoice('Rol', 'Asesor', ['Gerente', 'Administrador', 'Asesor'])
             ->expectsQuestion('Contraseña', 'password')
             ->expectsOutputToContain('al menos 8 caracteres, con letras y números')
             ->expectsQuestion('Contraseña', 'Clave2026')
@@ -75,7 +75,7 @@ class GestionarUsuariosTest extends CrmTestCase
             'estado' => Visita::REALIZADA, 'fecha_visita' => now(), 'origen' => 'movil',
             'creada_por' => $conVisitas->id, 'estado_sincronizacion' => 'sincronizado',
         ]);
-        User::factory()->create(['email' => 'gerente@culturizarte.test'])->assignRole('Gerente');
+        User::factory()->create(['email' => 'gerente@culturizarte.test'])->assignRole('Administrador');
 
         $this->artisan('crm:usuario eliminar asesor@culturizarte.test')->assertFailed();
         $this->assertDatabaseHas('users', ['email' => 'asesor@culturizarte.test']);
@@ -88,7 +88,7 @@ class GestionarUsuariosTest extends CrmTestCase
 
     public function test_cambia_el_correo_de_acceso(): void
     {
-        $admin = User::factory()->create(['email' => 'admin@culturizarte.test'])->assignRole('Administrador');
+        $admin = User::factory()->create(['email' => 'admin@culturizarte.test'])->assignRole('Gerente');
         User::factory()->create(['email' => 'ocupado@correo.com']);
 
         $this->artisan('crm:usuario correo admin@culturizarte.test ocupado@correo.com')->assertFailed();
@@ -97,12 +97,12 @@ class GestionarUsuariosTest extends CrmTestCase
         $this->artisan('crm:usuario correo admin@culturizarte.test Nuevo.Admin@Correo.com')->assertSuccessful();
 
         $this->assertSame('nuevo.admin@correo.com', $admin->fresh()->email);
-        $this->assertTrue($admin->fresh()->hasRole('Administrador'));
+        $this->assertTrue($admin->fresh()->hasRole('Gerente'));
     }
 
     public function test_lista_las_cuentas_y_marca_las_de_demostracion(): void
     {
-        User::factory()->create(['email' => 'admin@culturizarte.test'])->assignRole('Administrador');
+        User::factory()->create(['email' => 'admin@culturizarte.test'])->assignRole('Gerente');
 
         $this->artisan('crm:usuario')
             ->expectsOutputToContain('demostración')

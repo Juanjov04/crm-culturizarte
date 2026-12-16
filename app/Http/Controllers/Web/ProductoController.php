@@ -15,7 +15,7 @@ use Illuminate\View\View;
 
 /**
  * Sprint 5 - Administración del catálogo de textos escolares y su stock
- * referencial de bodega (RF-03). Solo administrador.
+ * referencial de bodega (RF-03). Solo gerente.
  */
 class ProductoController extends Controller
 {

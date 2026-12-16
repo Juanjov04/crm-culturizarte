@@ -39,7 +39,9 @@ return [
     |
     */
 
-    'debug' => (bool) env('APP_DEBUG', false),
+    // Seguridad: en producción nunca se muestran los detalles de los errores,
+    // aunque APP_DEBUG quede en true por descuido.
+    'debug' => env('APP_ENV') === 'production' ? false : (bool) env('APP_DEBUG', false),
 
     /*
     |--------------------------------------------------------------------------

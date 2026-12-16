@@ -8,7 +8,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 /**
- * Cuentas del CRM creadas por el administrador (no hay registro público).
+ * Cuentas del CRM creadas por el gerente (no hay registro público).
  * Al editar, la contraseña es opcional: vacía significa "no cambiarla".
  */
 class UsuarioRequest extends FormRequest

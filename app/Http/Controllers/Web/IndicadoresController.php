@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Sprint 7 - Panel de indicadores de gestión comercial y retención
- * (RF-04, CU-W02). Exclusivo para Gerente y Administrador.
+ * (RF-04, CU-W02). Exclusivo para Administrador y Gerente.
  */
 class IndicadoresController extends Controller
 {

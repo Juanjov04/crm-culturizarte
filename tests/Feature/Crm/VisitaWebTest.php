@@ -34,7 +34,7 @@ class VisitaWebTest extends CrmTestCase
         $this->assertSame($asesor->id, $visita->user_id);
     }
 
-    public function test_administrador_audita_visitas_de_todos(): void
+    public function test_gerente_audita_visitas_de_todos(): void
     {
         $institucion = $this->institucion();
         $docente = $this->docente($institucion);
@@ -49,7 +49,7 @@ class VisitaWebTest extends CrmTestCase
             'fecha_visita' => now()->subDay(),
         ]);
 
-        $admin = $this->usuarioConRol('Administrador');
+        $admin = $this->usuarioConRol('Gerente');
 
         $this->actingAs($admin)->get(route('visitas.index'))->assertOk()->assertSee('Asesor Uno');
         $this->actingAs($admin)->get(route('visitas.show', $visita))->assertOk();
@@ -78,7 +78,7 @@ class VisitaWebTest extends CrmTestCase
     {
         $this->institucion();
 
-        $this->actingAs($this->usuarioConRol('Administrador'))
+        $this->actingAs($this->usuarioConRol('Gerente'))
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Planificadas del mes')

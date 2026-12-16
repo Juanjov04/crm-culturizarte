@@ -29,7 +29,7 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
 
         // Sprint 8 (RNF-04): solo entran usuarios con un rol del CRM, igual que en la API.
-        if (! $request->user()->hasAnyRole(['Administrador', 'Asesor', 'Gerente'])) {
+        if (! $request->user()->hasAnyRole(['Gerente', 'Asesor', 'Administrador'])) {
             Auth::guard('web')->logout();
 
             throw ValidationException::withMessages([

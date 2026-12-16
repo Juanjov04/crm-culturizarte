@@ -8,7 +8,7 @@ Arquitectura cliente-servidor con una API centralizada y una app móvil *offline
 
 ```
  App móvil (.NET MAUI)                 Portal web (Blade + Alpine.js)
- SQLite local + cola offline           Administrador · Gerente · Asesor
+ SQLite local + cola offline           Gerente · Administrador · Asesor
           │  HTTPS + token Sanctum              │  HTTPS + sesión
           └──────────────┐          ┌───────────┘
                          ▼          ▼
@@ -51,7 +51,7 @@ Arquitectura cliente-servidor con una API centralizada y una app móvil *offline
   - Fechas: `fecha_programada` y `realizada_en`.
 - `muestras_entregadas`: texto y cantidad entregados en una visita.
 - `productos`: catálogo y stock de bodega. `inventario_asesores`: stock de cada asesor. `asignaciones_stock`: historial de asignaciones de bodega a asesor.
-- Roles (spatie): `Administrador`, `Gerente`, `Asesor`.
+- Roles (spatie): `Gerente`, `Administrador`, `Asesor`.
 
 ## 2. Instalación del portal y la API
 
@@ -74,6 +74,8 @@ Usuarios de demostración (contraseña `password`): `admin@culturizarte.test`, `
 |---|---|
 | `APP_ENV`, `APP_DEBUG`, `APP_URL` | En producción: `production`, `false` y la URL `https://`. |
 | `APP_FORCE_HTTPS` | Exige HTTPS en el portal y la API. Por defecto está activo solo cuando `APP_ENV=production`. |
+| `TRUSTED_PROXIES` | IPs o rangos del proxy o balanceador del hosting, separados por comas (`*` solo si el hosting no publica sus IPs). Vacío: no se confía en ningún proxy, para que nadie falsifique su IP o la dirección del sitio con cabeceras `X-Forwarded-*`. |
+| `APP_DEBUG` | Detalle de errores. Con `APP_ENV=production` queda siempre desactivado, aunque diga `true`. |
 | `DB_CONNECTION=pgsql`, `DB_URL` | Cadena del *Session pooler* de Supabase. No se versiona. |
 | `DB_PERSISTENT=true` | Reutiliza la conexión con la base remota. |
 | `DB_DISABLE_PREPARES=true` | Una sola ida y vuelta por consulta; recomendado con Supabase. |
@@ -85,6 +87,7 @@ Usuarios de demostración (contraseña `password`): `admin@culturizarte.test`, `
 ### 2.2 Puesta en producción (checklist)
 
 1. Configurar `APP_ENV=production`, `APP_DEBUG=false` y `APP_URL=https://…`. El sitio debe servirse con un certificado TLS 1.2 o superior.
+   Si el sitio queda detrás de un proxy o balanceador, poner sus IPs en `TRUSTED_PROXIES`.
 2. Ejecutar:
    ```bash
    composer install --no-dev --optimize-autoloader
@@ -95,11 +98,12 @@ Usuarios de demostración (contraseña `password`): `admin@culturizarte.test`, `
 3. Asegurarse de que `storage/` y `bootstrap/cache/` tengan permisos de escritura.
 4. Crear los usuarios reales y borrar o convertir las cuentas de demostración (sección 2.3).
 5. Importar el kardex real (sección 4).
-6. Compilar la app móvil apuntando a la URL `https://` del servidor (sección 3).
+6. Revisar las librerías con `composer audit` y `npm audit`; actualizar con `composer update` si hay avisos.
+7. Compilar la app móvil apuntando a la URL `https://` del servidor (sección 3).
 
 ### 2.3 Cuentas de usuario
 
-No hay registro público. El Administrador gestiona las cuentas desde el portal, en **Usuarios** (`UsuarioController`). También se pueden gestionar desde la terminal del servidor, por ejemplo para crear el primer administrador. Las contraseñas se escriben ocultas y nunca se muestran.
+No hay registro público. El Gerente gestiona las cuentas desde el portal, en **Usuarios** (`UsuarioController`). También se pueden gestionar desde la terminal del servidor, por ejemplo para crear el primer gerente. Las contraseñas se escriben ocultas y nunca se muestran.
 
 ```bash
 php artisan crm:usuario listar                 # cuentas, rol y visitas (marca las de demostración)

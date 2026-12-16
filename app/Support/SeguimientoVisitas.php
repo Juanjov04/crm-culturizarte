@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
- * Seguimiento de la gestión de los asesores para el dashboard del administrador
+ * Seguimiento de la gestión de los asesores para el dashboard del gerente
  * (observación del jurado, TITA2): visitas planificadas frente a concretadas,
  * citas pendientes y vencidas, y cumplimiento de cada asesor.
  *

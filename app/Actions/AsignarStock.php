@@ -15,9 +15,9 @@ use Illuminate\Validation\ValidationException;
  */
 class AsignarStock
 {
-    public function __invoke(User $administrador, User $asesor, Producto $producto, int $cantidad): InventarioAsesor
+    public function __invoke(User $gerente, User $asesor, Producto $producto, int $cantidad): InventarioAsesor
     {
-        return DB::transaction(function () use ($administrador, $asesor, $producto, $cantidad) {
+        return DB::transaction(function () use ($gerente, $asesor, $producto, $cantidad) {
             $producto = Producto::whereKey($producto->id)->lockForUpdate()->firstOrFail();
 
             if ($cantidad > $producto->stock_actual) {
@@ -37,7 +37,7 @@ class AsignarStock
             AsignacionStock::create([
                 'producto_id' => $producto->id,
                 'asesor_id' => $asesor->id,
-                'asignado_por' => $administrador->id,
+                'asignado_por' => $gerente->id,
                 'cantidad' => $cantidad,
             ]);
 

@@ -24,11 +24,10 @@ Route::get('/dashboard', DashboardController::class)
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-// Sprint 3: gestión del directorio B2B (solo administrador).
-Route::middleware(['auth', 'verified', 'role:Administrador'])->group(function () {
+// Sprint 3: gestión del directorio B2B (solo gerente).
+Route::middleware(['auth', 'verified', 'role:Gerente'])->group(function () {
     Route::resource('instituciones', InstitucionController::class)
         ->parameters(['instituciones' => 'institucion']);
     Route::resource('docentes', DocenteController::class);
@@ -37,12 +36,12 @@ Route::middleware(['auth', 'verified', 'role:Administrador'])->group(function ()
     Route::resource('productos', ProductoController::class)->except(['show', 'destroy']);
     Route::post('inventario/asignaciones', [InventarioController::class, 'store'])->name('inventario.store');
 
-    // Cuentas del CRM: el administrador las crea con correo, contraseña y rol.
+    // Cuentas del CRM: el gerente las crea con correo, contraseña y rol.
     Route::resource('usuarios', UsuarioController::class)->except(['show']);
 });
 
-// Sprint 7 (RF-04): indicadores, solo Gerente y Administrador.
-Route::middleware(['auth', 'verified', 'role:Administrador|Gerente'])->prefix('indicadores')->name('indicadores.')->group(function () {
+// Sprint 7 (RF-04): indicadores, solo Administrador y Gerente.
+Route::middleware(['auth', 'verified', 'role:Gerente|Administrador'])->prefix('indicadores')->name('indicadores.')->group(function () {
     Route::get('/', [IndicadoresController::class, 'index'])->name('index');
     Route::get('imprimir', [IndicadoresController::class, 'imprimir'])->name('imprimir');
     Route::get('exportar/{tipo}', [IndicadoresController::class, 'exportar'])
@@ -50,19 +49,19 @@ Route::middleware(['auth', 'verified', 'role:Administrador|Gerente'])->prefix('i
         ->name('exportar');
 });
 
-Route::middleware(['auth', 'verified', 'role:Administrador|Asesor'])->group(function () {
+Route::middleware(['auth', 'verified', 'role:Gerente|Asesor'])->group(function () {
     Route::resource('visitas', VisitaController::class)->only(['create', 'store']);
     // Observación del jurado (TITA2): agendar citas y cancelarlas.
     Route::get('visitas/agendar', [VisitaController::class, 'agendar'])->name('visitas.agendar');
     Route::post('visitas/{visita}/cancelar', [VisitaController::class, 'cancelar'])->name('visitas.cancelar');
 
-    // Sprint 5: inventario de muestras (el asesor ve el suyo; el administrador, el de todos).
+    // Sprint 5: inventario de muestras (el asesor ve el suyo; el gerente, el de todos).
     Route::get('inventario', [InventarioController::class, 'index'])->name('inventario.index');
 });
 
 // Va después del registro de visitas para que "visitas/create" no se tome como {visita}.
-// Sprint 4: visitas comerciales (administrador y gerente auditan todas, asesor ve las suyas).
-Route::middleware(['auth', 'verified', 'role:Administrador|Asesor|Gerente'])->group(function () {
+// Sprint 4: visitas comerciales (gerente y administrador auditan todas, asesor ve las suyas).
+Route::middleware(['auth', 'verified', 'role:Gerente|Asesor|Administrador'])->group(function () {
     Route::resource('visitas', VisitaController::class)->only(['index', 'show']);
 });
 

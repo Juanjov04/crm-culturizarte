@@ -4,11 +4,11 @@ Este manual explica el uso del CRM a cada perfil de la editorial:
 
 | Perfil | Dónde trabaja | Qué hace |
 |---|---|---|
-| **Administrador** (Coordinación de Ventas) | Portal web | Directorio de colegios y contactos, catálogo de textos, asignación de muestras, agenda de citas, auditoría de visitas e indicadores. |
-| **Gerente** (Gerencia Comercial) | Portal web | Panel de indicadores y auditoría de visitas (solo consulta). |
+| **Gerente** (Gerencia y Coordinación de Ventas) | Portal web | Directorio de colegios y contactos, catálogo de textos, asignación de muestras, agenda de citas, auditoría de visitas e indicadores. |
+| **Administrador** | Portal web | Panel de indicadores y auditoría de visitas (solo consulta). |
 | **Asesor comercial** | App móvil (y portal web) | Agenda, registro de visitas y entrega de muestras, aunque no tenga internet. |
 
-Las cuentas las crea el Administrador desde el menú **Administración → Usuarios**; no hay registro público. Un usuario sin perfil asignado no puede entrar.
+Las cuentas las crea el Gerente desde el menú **Administración → Usuarios**; no hay registro público. Un usuario sin perfil asignado no puede entrar.
 
 ---
 
@@ -24,14 +24,14 @@ Si se olvidó la contraseña, usar **¿Olvidaste tu contraseña?** en la pantall
 
 ### 1.2 Dashboard
 
-- **Administrador y Gerente** ven el *dashboard de decisión*:
+- **Gerente y Administrador** ven el *dashboard de decisión*:
   - Citas planificadas, visitas concretadas, porcentaje de cumplimiento, citas vencidas y pendientes.
   - Gráfico de planificadas frente a concretadas de los últimos meses.
   - Tabla de cumplimiento por asesor (primero los de menor cumplimiento).
   - Últimas visitas realizadas.
 - **Asesor**: ve su agenda de citas y sus últimas visitas.
 
-### 1.3 Instituciones (Administrador)
+### 1.3 Instituciones (Gerente)
 
 Menú **Directorio B2B → Instituciones**.
 
@@ -46,7 +46,7 @@ Menú **Directorio B2B → Instituciones**.
 - **Editar:** desde el listado. Si una institución con contactos se marca como **inactiva**, el sistema muestra una alerta con los contactos afectados.
 - **Eliminar:** solo se puede si la institución no tiene visitas registradas; así se conserva el historial.
 
-### 1.4 Contactos (Administrador)
+### 1.4 Contactos (Gerente)
 
 Menú **Directorio B2B → Contactos**. Un contacto es la persona del colegio a la que visita el asesor (por ejemplo, un docente).
 
@@ -56,7 +56,7 @@ Menú **Directorio B2B → Contactos**. Un contacto es la persona del colegio a 
   - En **Primera cita**, elegir el asesor que visitará al contacto y la fecha y hora. Al guardar, la cita aparece en la agenda de ese asesor.
 - **Filtrar:** el listado se puede filtrar por institución.
 
-### 1.5 Catálogo de textos e inventario de muestras (Administrador)
+### 1.5 Catálogo de textos e inventario de muestras (Gerente)
 
 - **Catálogo de textos:**
   - Alta y edición de los textos de la editorial: código, título, serie, área, nivel y stock de bodega.
@@ -70,7 +70,7 @@ Menú **Directorio B2B → Contactos**. Un contacto es la persona del colegio a 
 
 ### 1.6 Agenda y visitas
 
-Menú **Auditoría de visitas** (Administrador y Gerente) o **Mis visitas** (Asesor).
+Menú **Auditoría de visitas** (Gerente y Administrador) o **Mis visitas** (Asesor).
 
 - **Filtros:** estado (Programada, Realizada, Cancelada o Vencida), asesor y fechas. Las citas programadas aparecen primero.
 - **Estados de una visita:**
@@ -78,22 +78,22 @@ Menú **Auditoría de visitas** (Administrador y Gerente) o **Mis visitas** (Ase
   - **Vencida:** cita programada cuya fecha ya pasó sin registrarse; se muestra en rojo.
   - **Realizada:** la visita ocurrió y se registró lo conversado.
   - **Cancelada:** cita anulada, siempre con un motivo.
-- **Agendar cita** (Administrador y Asesor): elegir colegio, contacto y fecha futura. El administrador además elige el asesor.
+- **Agendar cita** (Gerente y Asesor): elegir colegio, contacto y fecha futura. El gerente además elige el asesor.
 - **Registrar visita desde una cita:** abrir la cita y pulsar **Registrar visita**. El colegio y el contacto ya vienen llenos y la fecha es la hora actual.
   - Completar nivel de interés, estado de adopción, acuerdos, observaciones y muestras entregadas. Todos los campos son obligatorios.
 - **Muestras:** solo físicas. Solo se pueden entregar textos del área del contacto y con stock en el inventario del asesor.
 - **Cancelar cita:** desde el detalle de la cita, indicando el motivo.
 
-### 1.7 Usuarios (Administrador)
+### 1.7 Usuarios (Gerente)
 
 Menú **Administración → Usuarios**.
 
-- **Nueva cuenta:** nombre completo, correo, rol (Administrador, Gerente o Asesor) y contraseña, escrita dos veces. La contraseña debe tener al menos 8 caracteres, con letras y números. La persona puede ingresar de inmediato al portal y a la app con ese correo y esa contraseña.
+- **Nueva cuenta:** nombre completo, correo, rol (Gerente, Administrador o Asesor) y contraseña, escrita dos veces. La contraseña debe tener al menos 8 caracteres, con letras y números. La persona puede ingresar de inmediato al portal y a la app con ese correo y esa contraseña.
 - **Editar:** cambiar el nombre, el correo, el rol o la contraseña. Si la contraseña se deja vacía, se conserva la actual. Al cambiar el correo o la contraseña, se cierra la sesión de esa persona en la app.
 - **Eliminar:** solo se pueden eliminar cuentas sin visitas, citas ni muestras registradas, para no perder el historial. Para quitarle el acceso a alguien con historial, cámbiale la contraseña.
-- Un administrador no puede quitarse su propio rol ni eliminar su propia cuenta.
+- Un gerente no puede quitarse su propio rol ni eliminar su propia cuenta.
 
-### 1.8 Indicadores (Administrador y Gerente)
+### 1.8 Indicadores (Gerente y Administrador)
 
 Menú **Gestión comercial → Indicadores (BI)**.
 
@@ -162,7 +162,7 @@ Elegir colegio, contacto, fecha (desde hoy) y hora (futura) y pulsar **Agendar c
 
 | Problema | Solución |
 |---|---|
-| "Tu usuario no tiene un rol asignado en el CRM." | Pedir al administrador que asigne el perfil. |
+| "Tu usuario no tiene un rol asignado en el CRM." | Pedir al gerente que asigne el perfil. |
 | La app pide ingresar de nuevo | La sesión expiró (8 horas). Volver a ingresar; las visitas pendientes se conservan. |
 | No aparece un texto al registrar muestras | No es del área del contacto o no hay stock en *Mi inventario*. |
 | No aparece un colegio | Está inactivo o no tiene contactos registrados. |

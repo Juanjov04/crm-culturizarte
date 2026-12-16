@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
- * Gestión de las cuentas del CRM por el administrador: crea cuentas con correo,
+ * Gestión de las cuentas del CRM por el gerente: crea cuentas con correo,
  * contraseña y rol, las edita y las elimina (si no tienen historial).
  */
 class UsuarioController extends Controller
@@ -70,12 +70,14 @@ class UsuarioController extends Controller
         $datos = $request->validated();
         $esUnoMismo = $usuario->is($request->user());
 
-        // El administrador no se quita su propio rol (se quedaría sin acceso a esta pantalla).
-        if ($esUnoMismo && $datos['rol'] !== 'Administrador') {
-            return back()->withInput()->withErrors(['rol' => 'No puedes quitarte el rol de Administrador.']);
+        // El gerente no se quita su propio rol (se quedaría sin acceso a esta pantalla).
+        if ($esUnoMismo && $datos['rol'] !== 'Gerente') {
+            return back()->withInput()->withErrors(['rol' => 'No puedes quitarte el rol de Gerente.']);
         }
 
-        $cambiaAcceso = $datos['email'] !== $usuario->email || filled($datos['password'] ?? null);
+        $cambiaAcceso = $datos['email'] !== $usuario->email
+            || filled($datos['password'] ?? null)
+            || ! $usuario->hasRole($datos['rol']);
 
         DB::transaction(function () use ($usuario, $datos) {
             $usuario->fill(['name' => $datos['name'], 'email' => $datos['email']]);
@@ -86,7 +88,7 @@ class UsuarioController extends Controller
             $usuario->syncRoles([$datos['rol']]);
         });
 
-        // Con correo o contraseña nuevos se cierran las sesiones abiertas en la app.
+        // Con correo, contraseña o rol nuevos se cierran las sesiones abiertas en la app.
         if ($cambiaAcceso) {
             $usuario->tokens()->delete();
         }

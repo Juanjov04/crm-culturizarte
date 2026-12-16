@@ -8,7 +8,7 @@
             <h2 class="text-xl font-bold text-slate-900">
                 {{ Auth::user()->veTodo() ? 'Visitas de los asesores' : 'Mis visitas' }}
             </h2>
-            @hasanyrole('Administrador|Asesor')
+            @hasanyrole('Gerente|Asesor')
                 <div class="flex flex-wrap gap-2">
                     <a href="{{ route('visitas.agendar') }}" class="btn-primary">+ Agendar cita</a>
                     @role('Asesor')

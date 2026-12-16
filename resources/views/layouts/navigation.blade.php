@@ -1,6 +1,6 @@
 @php
     $user = Auth::user();
-    $esAdmin = $user->hasRole('Administrador');
+    $esAdmin = $user->hasRole('Gerente');
     $veTodo = $user->veTodo();
     $iniciales = collect(explode(' ', $user->name))->filter()->take(2)->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->implode('');
 @endphp
@@ -57,7 +57,7 @@
             {{ $veTodo ? 'Dashboard' : 'Inicio' }}
         </x-sidebar-link>
 
-        @role('Administrador')
+        @role('Gerente')
             <p class="px-4 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Directorio B2B</p>
             <x-sidebar-link icon="pin" :href="route('instituciones.index')" :active="request()->routeIs('instituciones.*')">
                 Instituciones
@@ -70,7 +70,7 @@
             </x-sidebar-link>
         @endrole
 
-        @hasanyrole('Administrador|Asesor|Gerente')
+        @hasanyrole('Gerente|Asesor|Administrador')
             @if ($veTodo)
                 <p class="px-4 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Gestión comercial</p>
                 {{-- Sprint 7 (RF-04, CU-W02): panel de indicadores para gerencia --}}
@@ -81,14 +81,14 @@
             <x-sidebar-link icon="clipboard" :href="route('visitas.index')" :active="request()->routeIs('visitas.*')">
                 {{ $veTodo ? 'Auditoría de Visitas' : 'Mis visitas' }}
             </x-sidebar-link>
-            @hasanyrole('Administrador|Asesor')
+            @hasanyrole('Gerente|Asesor')
             <x-sidebar-link icon="box" :href="route('inventario.index')" :active="request()->routeIs('inventario.*')">
                 {{ $esAdmin ? 'Inventario de muestras' : 'Mi inventario' }}
             </x-sidebar-link>
             @endhasanyrole
         @endhasanyrole
 
-        @role('Administrador')
+        @role('Gerente')
             <p class="px-4 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Administración</p>
             <x-sidebar-link icon="key" :href="route('usuarios.index')" :active="request()->routeIs('usuarios.*')">
                 Usuarios

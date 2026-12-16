@@ -47,7 +47,7 @@ class VisitaController extends Controller
             ->withQueryString();
 
         $asesores = $user->veTodo()
-            ? User::role(['Asesor', 'Administrador'])->orderBy('name')->get(['id', 'name'])
+            ? User::role(['Asesor', 'Gerente'])->orderBy('name')->get(['id', 'name'])
             : collect();
 
         $instituciones = Institucion::orderBy('nombre')->get(['id', 'nombre']);
@@ -73,12 +73,12 @@ class VisitaController extends Controller
         ]);
     }
 
-    /** Agendar una cita (fecha futura). El administrador puede agendarla para un asesor. */
+    /** Agendar una cita (fecha futura). El gerente puede agendarla para un asesor. */
     public function agendar(Request $request): View
     {
         return view('visitas.agendar', [
             'instituciones' => $this->institucionesConDocentes(),
-            'asesores' => $request->user()->esAdministrador()
+            'asesores' => $request->user()->esGerente()
                 ? User::role('Asesor')->orderBy('name')->get(['id', 'name'])
                 : collect(),
         ]);
@@ -90,8 +90,8 @@ class VisitaController extends Controller
         $user = $request->user();
         $asesor = $user;
 
-        // El administrador agenda citas a nombre de un asesor.
-        if (($datos['estado'] ?? null) === Visita::PROGRAMADA && $user->esAdministrador()) {
+        // El gerente agenda citas a nombre de un asesor.
+        if (($datos['estado'] ?? null) === Visita::PROGRAMADA && $user->esGerente()) {
             $request->validate(['asesor_id' => ['required', 'integer', 'exists:users,id']]);
             $asesor = User::findOrFail($request->integer('asesor_id'));
             abort_unless($asesor->hasRole('Asesor'), 422, 'Seleccione un asesor comercial.');
@@ -112,7 +112,7 @@ class VisitaController extends Controller
     public function cancelar(Request $request, Visita $visita, RegistrarVisita $registrar): RedirectResponse
     {
         abort_unless($visita->esProgramada(), 422, 'Solo se pueden cancelar citas pendientes.');
-        abort_unless($visita->user_id === $request->user()->id || $request->user()->esAdministrador(), 403);
+        abort_unless($visita->user_id === $request->user()->id || $request->user()->esGerente(), 403);
 
         $datos = $request->validate(['motivo_cancelacion' => ['required', 'string', 'max:500']], [
             'motivo_cancelacion.required' => 'Indica por qué se cancela la cita.',

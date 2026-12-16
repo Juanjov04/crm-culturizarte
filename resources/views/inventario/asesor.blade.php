@@ -31,7 +31,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="px-5 py-10 text-center text-gray-500">Aún no tienes muestras asignadas. Solicítalas al administrador.</td>
+                                <td colspan="5" class="px-5 py-10 text-center text-gray-500">Aún no tienes muestras asignadas. Solicítalas al gerente.</td>
                             </tr>
                         @endforelse
                     </tbody>

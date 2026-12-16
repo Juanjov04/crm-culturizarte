@@ -5,7 +5,7 @@ namespace CulturizarteCRM.Mobile.Views;
 
 /// <summary>
 /// Agenda del asesor (observación del jurado, TITA2): sus citas programadas,
-/// incluidas las que agendó el administrador al registrar al docente. Desde aquí
+/// incluidas las que agendó el gerente al registrar al docente. Desde aquí
 /// se registra lo ocurrido en la visita o se cancela la cita. Funciona sin conexión.
 /// </summary>
 public partial class AgendaPage : ContentPage

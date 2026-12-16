@@ -6,7 +6,7 @@
 
 | Campo | Detalle |
 |---|---|
-| Participantes | Al menos 1 Coordinador(a) de Ventas (perfil Administrador), 1 Gerente Comercial (perfil Gerente) y 2 asesores comerciales (perfil Asesor). |
+| Participantes | Al menos 1 Coordinador(a) de Ventas (perfil Gerente), 1 Administrador Comercial (perfil Administrador) y 2 asesores comerciales (perfil Asesor). |
 | Duración | 60 a 90 minutos por participante. |
 | Entorno | Portal web en el navegador y app en un teléfono Android (o emulador), con datos de prueba (no los reales). |
 | Conducción | El equipo (Juan José Villalba y Sebastián Vallejo) lee cada escenario, **no ayuda** salvo bloqueo y anota tiempo, errores y comentarios. |
@@ -23,7 +23,7 @@
 
 Para cada escenario marque **Resultado**: ✔ Aprobado · ✖ Fallido · ◐ Con dificultad. Registre también el tiempo y las observaciones.
 
-### Coordinador(a) de Ventas (Administrador), portal web
+### Coordinador(a) de Ventas (Gerente), portal web
 
 | # | Escenario (lo que se le pide al usuario) | Resultado esperado | RF | Resultado | Tiempo | Observaciones |
 |---|---|---|---|---|---|---|
@@ -47,14 +47,14 @@ Para cada escenario marque **Resultado**: ✔ Aprobado · ✖ Fallido · ◐ Con
 | M7 ★ | Desactive el modo avión y sincronice. | La visita se envía, desaparece la marca amarilla y aparece en el portal. No se duplica. | RF-02 | | | |
 | M8 | Cancele una cita indicando el motivo. | La cita queda *Cancelada* con el motivo visible en el portal. | RF-01 | | | |
 
-### Gerente Comercial, portal web
+### Administrador Comercial, portal web
 
 | # | Escenario | Resultado esperado | RF | Resultado | Tiempo | Observaciones |
 |---|---|---|---|---|---|---|
 | G1 ★ | Revise en el Dashboard cuántas citas se planificaron y cuántas se concretaron este mes, y qué asesor tiene menor cumplimiento. | Ve los KPI, el gráfico planificado/concretado y la tabla por asesor. | RF-04 | | | |
 | G2 ★ | En *Indicadores (BI)*, filtre por una provincia y un asesor e interprete el churn rate. | Los indicadores y gráficos cambian con los filtros. | RF-04 | | | |
 | G3 | Exporte el CSV de visitas y ábralo en Excel (o impórtelo en Power BI). | El archivo abre con columnas y acentos correctos. | RF-04 | | | |
-| G4 | Intente entrar a *Instituciones* o registrar una visita. | El sistema no se lo permite: el perfil Gerente es solo de consulta. | — | | | |
+| G4 | Intente entrar a *Instituciones* o registrar una visita. | El sistema no se lo permite: el perfil Administrador es solo de consulta. | — | | | |
 
 ## 3. Encuesta de satisfacción (al terminar)
 
@@ -67,7 +67,7 @@ Escala: 1 = Muy en desacuerdo … 5 = Muy de acuerdo.
 | E3 | Entiendo claramente qué visitas ya se enviaron y cuáles siguen en el teléfono. | | | | | |
 | E4 | Confío en que no perderé información si me quedo sin señal. | | | | | |
 | E5 | Los mensajes de error me dicen qué corregir. | | | | | |
-| E6 | Los indicadores me ayudan a tomar decisiones comerciales. *(Gerente y Coordinación)* | | | | | |
+| E6 | Los indicadores me ayudan a tomar decisiones comerciales. *(Administrador y Coordinación)* | | | | | |
 | E7 | Usaría el sistema en mi trabajo diario. | | | | | |
 
 **Preguntas abiertas:**

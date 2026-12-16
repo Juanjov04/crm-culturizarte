@@ -14,7 +14,7 @@ class DocenteWebTest extends CrmTestCase
         $institucion = $this->institucion();
         $asesor = $this->usuarioConRol('Asesor');
 
-        $this->actingAs($this->usuarioConRol('Administrador'))
+        $this->actingAs($this->usuarioConRol('Gerente'))
             ->post(route('docentes.store'), [
                 'institucion_id' => $institucion->id,
                 'nombres' => 'Luis',
@@ -39,7 +39,7 @@ class DocenteWebTest extends CrmTestCase
     {
         $inactiva = $this->institucion(['activo' => false]);
 
-        $this->actingAs($this->usuarioConRol('Administrador'))
+        $this->actingAs($this->usuarioConRol('Gerente'))
             ->post(route('docentes.store'), [
                 'institucion_id' => $inactiva->id,
                 'nombres' => 'Luis',
@@ -61,7 +61,7 @@ class DocenteWebTest extends CrmTestCase
         $this->docente($a, ['nombres' => 'Visible']);
         $this->docente($b, ['nombres' => 'Oculto']);
 
-        $this->actingAs($this->usuarioConRol('Administrador'))
+        $this->actingAs($this->usuarioConRol('Gerente'))
             ->get(route('docentes.index', ['institucion_id' => $a->id]))
             ->assertOk()
             ->assertSee('Visible')
@@ -72,7 +72,7 @@ class DocenteWebTest extends CrmTestCase
     {
         $docente = $this->docente($this->institucion());
 
-        $this->actingAs($this->usuarioConRol('Administrador'))
+        $this->actingAs($this->usuarioConRol('Gerente'))
             ->put(route('docentes.update', $docente), [
                 'institucion_id' => $docente->institucion_id,
                 'nombres' => 'Ana María',

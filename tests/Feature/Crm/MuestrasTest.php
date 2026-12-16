@@ -19,7 +19,7 @@ class MuestrasTest extends CrmTestCase
 {
     private function asignar(User $asesor, Producto $producto, int $cantidad): void
     {
-        app(AsignarStock::class)($this->usuarioConRol('Administrador'), $asesor, $producto, $cantidad);
+        app(AsignarStock::class)($this->usuarioConRol('Gerente'), $asesor, $producto, $cantidad);
     }
 
     private function datosVisita(int $institucionId, int $docenteId, array $muestras): array
@@ -44,9 +44,9 @@ class MuestrasTest extends CrmTestCase
 
     // --- Catálogo (panel web) ---
 
-    public function test_administrador_agrega_texto_al_catalogo(): void
+    public function test_gerente_agrega_texto_al_catalogo(): void
     {
-        $this->actingAs($this->usuarioConRol('Administrador'))
+        $this->actingAs($this->usuarioConRol('Gerente'))
             ->post(route('productos.store'), [
                 'codigo_isbn' => '978-9942-100-01',
                 'titulo' => 'ECA 4.º EGB',
@@ -65,7 +65,7 @@ class MuestrasTest extends CrmTestCase
     {
         $this->producto(['codigo_isbn' => '978-1']);
 
-        $this->actingAs($this->usuarioConRol('Administrador'))
+        $this->actingAs($this->usuarioConRol('Gerente'))
             ->post(route('productos.store'), [
                 'codigo_isbn' => '978-1', 'titulo' => 'Otro', 'serie' => 'ECA', 'area' => 'ECA',
                 'nivel_educativo' => '1.º EGB', 'stock_actual' => 1,
@@ -83,11 +83,11 @@ class MuestrasTest extends CrmTestCase
 
     // --- Asignación de stock de bodega a asesores ---
 
-    public function test_administrador_asigna_muestras_a_un_asesor(): void
+    public function test_gerente_asigna_muestras_a_un_asesor(): void
     {
         $producto = $this->producto(['stock_actual' => 20]);
         $asesor = $this->usuarioConRol('Asesor');
-        $admin = $this->usuarioConRol('Administrador');
+        $admin = $this->usuarioConRol('Gerente');
 
         $this->actingAs($admin)
             ->post(route('inventario.store'), ['asesor_id' => $asesor->id, 'producto_id' => $producto->id, 'cantidad' => 8])
@@ -109,7 +109,7 @@ class MuestrasTest extends CrmTestCase
         $producto = $this->producto(['stock_actual' => 3]);
         $asesor = $this->usuarioConRol('Asesor');
 
-        $this->actingAs($this->usuarioConRol('Administrador'))
+        $this->actingAs($this->usuarioConRol('Gerente'))
             ->post(route('inventario.store'), ['asesor_id' => $asesor->id, 'producto_id' => $producto->id, 'cantidad' => 4])
             ->assertSessionHasErrors('cantidad');
 
@@ -120,7 +120,7 @@ class MuestrasTest extends CrmTestCase
     public function test_solo_se_asigna_stock_a_asesores(): void
     {
         $producto = $this->producto();
-        $admin = $this->usuarioConRol('Administrador');
+        $admin = $this->usuarioConRol('Gerente');
 
         $this->actingAs($admin)
             ->post(route('inventario.store'), ['asesor_id' => $admin->id, 'producto_id' => $producto->id, 'cantidad' => 1])
@@ -134,7 +134,7 @@ class MuestrasTest extends CrmTestCase
         $this->asignar($asesor, $producto, 5);
 
         $this->actingAs($asesor)->get(route('inventario.index'))->assertOk()->assertSee('Mi inventario')->assertSee('Texto Asignado');
-        $this->actingAs($this->usuarioConRol('Administrador'))->get(route('inventario.index'))->assertOk()->assertSee($asesor->name);
+        $this->actingAs($this->usuarioConRol('Gerente'))->get(route('inventario.index'))->assertOk()->assertSee($asesor->name);
     }
 
     // --- Entrega de muestras en la visita (API móvil) ---
@@ -312,7 +312,7 @@ class MuestrasTest extends CrmTestCase
         $visita = Visita::firstOrFail();
         $this->actingAs($asesor)->get(route('visitas.show', $visita))->assertSee('Lengua 5.º EGB');
 
-        $this->actingAs($this->usuarioConRol('Administrador'))
+        $this->actingAs($this->usuarioConRol('Gerente'))
             ->get(route('docentes.show', $docente))
             ->assertOk()
             ->assertSee('Historial de muestras entregadas')

@@ -9,7 +9,7 @@ use App\Support\Indicadores;
 use Illuminate\Support\Str;
 
 /**
- * Sprint 7 - Panel de indicadores (RF-04, CU-W02) y rol Gerente.
+ * Sprint 7 - Panel de indicadores (RF-04, CU-W02) y rol Administrador.
  */
 class IndicadoresTest extends CrmTestCase
 {
@@ -98,11 +98,11 @@ class IndicadoresTest extends CrmTestCase
         $this->assertSame('desertado', $ind->estadoPorColegio()->firstWhere('colegio', 'Colegio A')->estado);
     }
 
-    public function test_gerente_y_administrador_ven_el_panel(): void
+    public function test_administrador_y_gerente_ven_el_panel(): void
     {
         $this->escenario();
 
-        foreach (['Gerente', 'Administrador'] as $rol) {
+        foreach (['Administrador', 'Gerente'] as $rol) {
             $this->actingAs($this->usuarioConRol($rol))
                 ->get(route('indicadores.index', ['desde' => '2026-01-01', 'hasta' => '2026-12-31']))
                 ->assertOk()
@@ -120,26 +120,26 @@ class IndicadoresTest extends CrmTestCase
         $this->actingAs($asesor)->get(route('indicadores.exportar', 'visitas'))->assertForbidden();
     }
 
-    public function test_gerente_audita_visitas_pero_no_administra_ni_registra(): void
+    public function test_administrador_audita_visitas_pero_no_administra_ni_registra(): void
     {
         ['a' => $a, 'asesor' => $asesor] = $this->escenario();
-        $gerente = $this->usuarioConRol('Gerente');
+        $administrador = $this->usuarioConRol('Administrador');
         $visita = Visita::where('user_id', $asesor->id)->first();
 
-        $this->actingAs($gerente)->get(route('visitas.index'))->assertOk()->assertSee($asesor->name);
-        $this->actingAs($gerente)->get(route('visitas.show', $visita))->assertOk();
-        $this->actingAs($gerente)->get(route('visitas.create'))->assertForbidden();
-        $this->actingAs($gerente)->get(route('instituciones.index'))->assertForbidden();
-        $this->actingAs($gerente)->get(route('productos.index'))->assertForbidden();
+        $this->actingAs($administrador)->get(route('visitas.index'))->assertOk()->assertSee($asesor->name);
+        $this->actingAs($administrador)->get(route('visitas.show', $visita))->assertOk();
+        $this->actingAs($administrador)->get(route('visitas.create'))->assertForbidden();
+        $this->actingAs($administrador)->get(route('instituciones.index'))->assertForbidden();
+        $this->actingAs($administrador)->get(route('productos.index'))->assertForbidden();
     }
 
     public function test_exporta_csv_para_excel_y_power_bi(): void
     {
         $this->escenario();
-        $gerente = $this->usuarioConRol('Gerente');
+        $administrador = $this->usuarioConRol('Administrador');
         $filtros = ['desde' => '2026-01-01', 'hasta' => '2026-12-31'];
 
-        $visitas = $this->actingAs($gerente)->get(route('indicadores.exportar', ['tipo' => 'visitas'] + $filtros));
+        $visitas = $this->actingAs($administrador)->get(route('indicadores.exportar', ['tipo' => 'visitas'] + $filtros));
         $visitas->assertOk()->assertHeader('content-type', 'text/csv; charset=UTF-8');
         $csv = $visitas->streamedContent();
         $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
@@ -147,19 +147,19 @@ class IndicadoresTest extends CrmTestCase
         $this->assertSame(7, count($lineas), 'Encabezado + 6 visitas');
         $this->assertStringContainsString('id_visita;fecha;asesor;codigo_amie', $lineas[0]);
 
-        $colegios = $this->actingAs($gerente)->get(route('indicadores.exportar', ['tipo' => 'colegios'] + $filtros))->streamedContent();
+        $colegios = $this->actingAs($administrador)->get(route('indicadores.exportar', ['tipo' => 'colegios'] + $filtros))->streamedContent();
         $this->assertStringContainsString('Colegio A', $colegios);
         $this->assertStringContainsString('desertado', $colegios);
 
-        $this->actingAs($gerente)->get(route('indicadores.exportar', ['tipo' => 'muestras'] + $filtros))->assertOk();
-        $this->actingAs($gerente)->get('/indicadores/exportar/usuarios')->assertNotFound();
+        $this->actingAs($administrador)->get(route('indicadores.exportar', ['tipo' => 'muestras'] + $filtros))->assertOk();
+        $this->actingAs($administrador)->get('/indicadores/exportar/usuarios')->assertNotFound();
     }
 
     public function test_vista_para_pdf(): void
     {
         $this->escenario();
 
-        $this->actingAs($this->usuarioConRol('Gerente'))
+        $this->actingAs($this->usuarioConRol('Administrador'))
             ->get(route('indicadores.imprimir', ['desde' => '2026-01-01', 'hasta' => '2026-12-31', 'provincia' => 'Guayas']))
             ->assertOk()
             ->assertSee('Guardar como PDF')
@@ -170,7 +170,7 @@ class IndicadoresTest extends CrmTestCase
 
     public function test_valida_el_rango_de_fechas(): void
     {
-        $this->actingAs($this->usuarioConRol('Gerente'))
+        $this->actingAs($this->usuarioConRol('Administrador'))
             ->get(route('indicadores.index', ['desde' => '2026-05-01', 'hasta' => '2026-01-01']))
             ->assertSessionHasErrors('hasta');
     }

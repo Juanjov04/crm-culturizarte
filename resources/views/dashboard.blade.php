@@ -27,18 +27,18 @@
         :title="$esGerencia ? 'Panel de Gestión Comercial' : '¡Hola, '.Auth::user()->name.'!'"
         :subtitle="$esGerencia ? 'Seguimiento de las citas y visitas de los asesores para tomar decisiones.' : 'Tu agenda de citas y las visitas que registraste.'">
         <x-slot name="actions">
-            @hasanyrole('Administrador|Gerente')
+            @hasanyrole('Gerente|Administrador')
                 <a href="{{ route('indicadores.index') }}" class="btn-secondary">Indicadores (BI)</a>
             @endhasanyrole
-            @hasanyrole('Administrador|Asesor')
+            @hasanyrole('Gerente|Asesor')
                 <a href="{{ route('visitas.agendar') }}" class="btn-primary">+ Agendar cita</a>
             @endhasanyrole
         </x-slot>
     </x-page-header>
 
-    @if (! Auth::user()->hasAnyRole(['Administrador', 'Asesor', 'Gerente']))
+    @if (! Auth::user()->hasAnyRole(['Gerente', 'Asesor', 'Administrador']))
         <div class="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-            Tu usuario aún no tiene un rol asignado. Pide al administrador que te asigne el rol de Asesor, Gerente o Administrador.
+            Tu usuario aún no tiene un rol asignado. Pide al gerente que te asigne el rol de Asesor, Administrador o Gerente.
         </div>
     @endif
 

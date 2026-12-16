@@ -86,7 +86,7 @@ public class SincronizacionService
             if (await _local.ContarPendientesAsync() == 0)
             {
                 await _local.GuardarInventarioAsync(await _api.GetInventarioAsync());
-                // La agenda del servidor incluye las citas que agendó el administrador.
+                // La agenda del servidor incluye las citas que agendó el gerente.
                 await _local.GuardarCitasAsync(await _api.GetCitasAsync());
             }
 

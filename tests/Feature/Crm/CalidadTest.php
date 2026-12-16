@@ -84,7 +84,7 @@ class CalidadTest extends CrmTestCase
         $asesor = $this->usuarioConRol('Asesor');
         $conStock = $this->producto();
         $sinStock = $this->producto();
-        app(AsignarStock::class)($this->usuarioConRol('Administrador'), $asesor, $conStock, 5);
+        app(AsignarStock::class)($this->usuarioConRol('Gerente'), $asesor, $conStock, 5);
         Sanctum::actingAs($asesor);
 
         $datos = $this->visita($institucion->id, $docente->id, ['muestras' => [
@@ -108,7 +108,7 @@ class CalidadTest extends CrmTestCase
         $docente = $this->docente($institucion);
         $asesor = $this->usuarioConRol('Asesor');
         $producto = $this->producto();
-        app(AsignarStock::class)($this->usuarioConRol('Administrador'), $asesor, $producto, 3);
+        app(AsignarStock::class)($this->usuarioConRol('Gerente'), $asesor, $producto, 3);
         Sanctum::actingAs($asesor);
 
         $paquete = [
@@ -276,7 +276,7 @@ class CalidadTest extends CrmTestCase
         $docente = $this->docente($institucion);
         $asesor = $this->usuarioConRol('Asesor');
         $producto = $this->producto();
-        app(AsignarStock::class)($this->usuarioConRol('Administrador'), $asesor, $producto, 4);
+        app(AsignarStock::class)($this->usuarioConRol('Gerente'), $asesor, $producto, 4);
         Sanctum::actingAs($asesor);
 
         $cita = $this->visita($institucion->id, $docente->id, ['estado' => 'programada', 'fecha_visita' => now()->addDay()->toIso8601String()]);
@@ -299,7 +299,7 @@ class CalidadTest extends CrmTestCase
         $institucion = $this->institucion();
         $docente = $this->docente($institucion);
         $producto = $this->producto();
-        $admin = $this->usuarioConRol('Administrador');
+        $admin = $this->usuarioConRol('Gerente');
         [$ana, $luis] = [$this->usuarioConRol('Asesor'), $this->usuarioConRol('Asesor')];
         app(AsignarStock::class)($admin, $ana, $producto, 1);
         app(AsignarStock::class)($admin, $luis, $producto, 1);
@@ -325,5 +325,35 @@ class CalidadTest extends CrmTestCase
         $this->app['env'] = 'production';
 
         $this->artisan('crm:prueba-carga')->assertFailed();
+    }
+
+    public function test_sin_trusted_proxies_no_se_aceptan_cabeceras_de_proxy_falsas(): void
+    {
+        Rutas::get('/_prueba-ip', fn () => request()->ip().'|'.request()->getHost());
+
+        $this->get('/_prueba-ip', ['X-Forwarded-For' => '8.8.8.8', 'X-Forwarded-Host' => 'sitio-falso.com'])
+            ->assertOk()
+            ->assertDontSee('8.8.8.8')
+            ->assertDontSee('sitio-falso.com');
+    }
+
+    public function test_en_produccion_nunca_se_muestran_los_detalles_de_errores(): void
+    {
+        $config = fn (string $entorno, string $debug) => (function () use ($entorno, $debug) {
+            putenv("APP_ENV={$entorno}");
+            putenv("APP_DEBUG={$debug}");
+            $_ENV['APP_ENV'] = $_SERVER['APP_ENV'] = $entorno;
+            $_ENV['APP_DEBUG'] = $_SERVER['APP_DEBUG'] = $debug;
+
+            return (require base_path('config/app.php'))['debug'];
+        })();
+
+        $original = [env('APP_ENV'), env('APP_DEBUG') ? 'true' : 'false'];
+        try {
+            $this->assertFalse($config('production', 'true'));
+            $this->assertTrue($config('local', 'true'));
+        } finally {
+            $config(...$original);
+        }
     }
 }

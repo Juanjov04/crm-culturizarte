@@ -31,9 +31,9 @@ class PortadasTest extends CrmTestCase
         ];
     }
 
-    public function test_el_administrador_sube_la_foto_y_se_reduce_a_800_px(): void
+    public function test_el_gerente_sube_la_foto_y_se_reduce_a_800_px(): void
     {
-        $this->actingAs($this->usuarioConRol('Administrador'))
+        $this->actingAs($this->usuarioConRol('Gerente'))
             ->post(route('productos.store'), $this->datosProducto([
                 'portada' => UploadedFile::fake()->image('portada.png', 1200, 1600),
             ]))
@@ -54,7 +54,7 @@ class PortadasTest extends CrmTestCase
 
     public function test_cambiar_y_quitar_la_foto_borra_la_anterior(): void
     {
-        $admin = $this->usuarioConRol('Administrador');
+        $admin = $this->usuarioConRol('Gerente');
         $producto = $this->producto();
 
         $this->actingAs($admin)->put(route('productos.update', $producto), $this->datosProducto([
@@ -85,14 +85,14 @@ class PortadasTest extends CrmTestCase
 
     public function test_solo_acepta_imagenes(): void
     {
-        $this->actingAs($this->usuarioConRol('Administrador'))
+        $this->actingAs($this->usuarioConRol('Gerente'))
             ->post(route('productos.store'), $this->datosProducto([
                 'portada' => UploadedFile::fake()->create('virus.pdf', 10, 'application/pdf'),
             ]))
             ->assertSessionHasErrors('portada');
     }
 
-    public function test_solo_el_administrador_cambia_fotos(): void
+    public function test_solo_el_gerente_cambia_fotos(): void
     {
         $this->actingAs($this->usuarioConRol('Asesor'))
             ->put(route('productos.update', $this->producto()), $this->datosProducto())
@@ -102,7 +102,7 @@ class PortadasTest extends CrmTestCase
     public function test_al_pulsar_la_miniatura_se_ve_la_portada_en_grande(): void
     {
         $producto = $this->producto(['titulo' => 'Libro con foto', 'portada' => 'portadas/x.jpg']);
-        $this->actingAs($this->usuarioConRol('Administrador'));
+        $this->actingAs($this->usuarioConRol('Gerente'));
 
         foreach ([route('productos.index')] as $pagina) {
             $this->get($pagina)->assertOk()

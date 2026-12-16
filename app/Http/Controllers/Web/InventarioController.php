@@ -15,7 +15,7 @@ use Illuminate\View\View;
 
 /**
  * Sprint 5 - Control de stock de muestras (RF-03, CU-M03).
- * El administrador asigna muestras de bodega a los asesores y consulta su
+ * El gerente asigna muestras de bodega a los asesores y consulta su
  * inventario; el asesor consulta su inventario personal.
  */
 class InventarioController extends Controller
@@ -24,7 +24,7 @@ class InventarioController extends Controller
     {
         $user = $request->user();
 
-        if (! $user->esAdministrador()) {
+        if (! $user->esGerente()) {
             $inventario = InventarioAsesor::with('producto')
                 ->where('user_id', $user->id)
                 ->get()

@@ -9,11 +9,11 @@ use App\Models\Institucion;
  */
 class InstitucionWebTest extends CrmTestCase
 {
-    public function test_administrador_ve_el_listado(): void
+    public function test_gerente_ve_el_listado(): void
     {
         $this->institucion(['nombre' => 'Colegio Los Andes']);
 
-        $this->actingAs($this->usuarioConRol('Administrador'))
+        $this->actingAs($this->usuarioConRol('Gerente'))
             ->get(route('instituciones.index'))
             ->assertOk()
             ->assertSee('Colegio Los Andes');
@@ -33,7 +33,7 @@ class InstitucionWebTest extends CrmTestCase
 
     public function test_crea_una_institucion(): void
     {
-        $respuesta = $this->actingAs($this->usuarioConRol('Administrador'))
+        $respuesta = $this->actingAs($this->usuarioConRol('Gerente'))
             ->post(route('instituciones.store'), [
                 'codigo_amie' => '17h09999',
                 'nombre' => 'Unidad Educativa Nueva',
@@ -55,7 +55,7 @@ class InstitucionWebTest extends CrmTestCase
     {
         $this->institucion(['codigo_amie' => '17H00001']);
 
-        $this->actingAs($this->usuarioConRol('Administrador'))
+        $this->actingAs($this->usuarioConRol('Gerente'))
             ->post(route('instituciones.store'), [
                 'codigo_amie' => '17H00001',
                 'nombre' => 'Otra',
@@ -76,7 +76,7 @@ class InstitucionWebTest extends CrmTestCase
         $institucion = $this->institucion();
         $this->docente($institucion);
 
-        $this->actingAs($this->usuarioConRol('Administrador'))
+        $this->actingAs($this->usuarioConRol('Gerente'))
             ->put(route('instituciones.update', $institucion), [
                 'codigo_amie' => $institucion->codigo_amie,
                 'nombre' => 'Nombre actualizado',
@@ -108,7 +108,7 @@ class InstitucionWebTest extends CrmTestCase
             'fecha_visita' => now()->subDay(),
         ]);
 
-        $this->actingAs($this->usuarioConRol('Administrador'))
+        $this->actingAs($this->usuarioConRol('Gerente'))
             ->delete(route('instituciones.destroy', $institucion))
             ->assertSessionHas('warning');
 
@@ -119,7 +119,7 @@ class InstitucionWebTest extends CrmTestCase
     {
         $institucion = $this->institucion();
 
-        $this->actingAs($this->usuarioConRol('Administrador'))
+        $this->actingAs($this->usuarioConRol('Gerente'))
             ->delete(route('instituciones.destroy', $institucion))
             ->assertRedirect(route('instituciones.index'));
 

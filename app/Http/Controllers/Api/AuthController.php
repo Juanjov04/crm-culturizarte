@@ -30,7 +30,7 @@ class AuthController extends Controller
             return $this->errorResponse('Credenciales incorrectas.', 401);
         }
 
-        if (! $user->hasAnyRole(['Asesor', 'Administrador'])) {
+        if (! $user->hasAnyRole(['Asesor', 'Gerente'])) {
             return $this->errorResponse('El usuario no tiene un rol asignado en el CRM.', 403);
         }
 

@@ -38,7 +38,7 @@
                         @if ($visita->user_id === Auth::id())
                             <a href="{{ route('visitas.create', ['cita' => $visita->id]) }}" class="btn-primary">Registrar la visita</a>
                         @endif
-                        @if ($visita->user_id === Auth::id() || Auth::user()->esAdministrador())
+                        @if ($visita->user_id === Auth::id() || Auth::user()->esGerente())
                             <form method="POST" action="{{ route('visitas.cancelar', $visita) }}" class="flex flex-1 flex-wrap items-start gap-2">
                                 @csrf
                                 <div class="min-w-[16rem] flex-1">
