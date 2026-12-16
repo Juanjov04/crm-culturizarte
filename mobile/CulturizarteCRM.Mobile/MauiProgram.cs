@@ -22,6 +22,7 @@ public static class MauiProgram
 		// Sprint 6: base local SQLite y sincronización offline-first.
 		builder.Services.AddSingleton<BaseLocal>();
 		builder.Services.AddSingleton<SincronizacionService>();
+		builder.Services.AddSingleton<PortadasService>();
 		builder.Services.AddTransient<LoginPage>();
 		builder.Services.AddTransient<InicioPage>();
 		builder.Services.AddTransient<VisitaFormPage>();

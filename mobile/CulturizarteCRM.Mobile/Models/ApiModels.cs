@@ -84,8 +84,12 @@ public class Paginado<T>
 }
 
 /// <summary>Texto escolar del catálogo con el stock del asesor (Sprint 5, CU-M03).</summary>
-public class Producto
+public class Producto : System.ComponentModel.INotifyPropertyChanged
 {
+    private string? _portadaLocal;
+
+    public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+
     [JsonPropertyName("id")] public int Id { get; set; }
     [JsonPropertyName("codigo_isbn")] public string CodigoIsbn { get; set; } = "";
     [JsonPropertyName("titulo")] public string Titulo { get; set; } = "";
@@ -99,6 +103,22 @@ public class Producto
 
     public bool TienePortada => !string.IsNullOrWhiteSpace(PortadaUrl);
     public bool SinPortada => !TienePortada;
+
+    /// <summary>Foto guardada en el teléfono (la descarga PortadasService).</summary>
+    [JsonIgnore]
+    public string? PortadaLocal
+    {
+        get => _portadaLocal;
+        set
+        {
+            if (_portadaLocal == value) return;
+            _portadaLocal = value;
+            PropertyChanged?.Invoke(this, new(nameof(PortadaLocal)));
+            PropertyChanged?.Invoke(this, new(nameof(MostrarPortada)));
+        }
+    }
+
+    public bool MostrarPortada => !string.IsNullOrEmpty(PortadaLocal);
 
     public string Detalle => string.IsNullOrWhiteSpace(Edicion)
         ? $"{Serie} · {NivelEducativo} · {Area}"

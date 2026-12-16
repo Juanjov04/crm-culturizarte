@@ -14,6 +14,9 @@ class PortadaLibro
 {
     public const CARPETA = 'portadas';
 
+    /** Disco público: public/portadas se sirve como archivo estático. */
+    public const DISCO = 'publico';
+
     private const LADO_MAXIMO = 800;
 
     public static function guardar(UploadedFile $archivo): string
@@ -24,7 +27,7 @@ class PortadaLibro
         if ($origen === false) {
             // Formato que GD no lee: se guarda tal cual (la validación ya exigió una imagen).
             $ruta = self::CARPETA.'/'.Str::uuid().'.'.$archivo->extension();
-            Storage::disk('local')->putFileAs(self::CARPETA, $archivo, basename($ruta));
+            Storage::disk(self::DISCO)->putFileAs(self::CARPETA, $archivo, basename($ruta));
 
             return $ruta;
         }
@@ -40,7 +43,7 @@ class PortadaLibro
 
         ob_start();
         imagejpeg($destino, null, 85);
-        Storage::disk('local')->put($ruta, (string) ob_get_clean());
+        Storage::disk(self::DISCO)->put($ruta, (string) ob_get_clean());
 
         imagedestroy($origen);
         imagedestroy($destino);
@@ -51,7 +54,7 @@ class PortadaLibro
     public static function eliminar(?string $ruta): void
     {
         if ($ruta) {
-            Storage::disk('local')->delete($ruta);
+            Storage::disk(self::DISCO)->delete($ruta);
         }
     }
 }

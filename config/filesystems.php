@@ -47,6 +47,16 @@ return [
             'report' => false,
         ],
 
+        // Portadas de los libros: archivos estáticos dentro de public/portadas, que el
+        // servidor web entrega directo (sin pasar por Laravel ni por la base de datos).
+        'publico' => [
+            'driver' => 'local',
+            'root' => public_path(),
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

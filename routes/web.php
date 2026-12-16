@@ -11,9 +11,6 @@ use App\Http\Controllers\Web\UsuarioController;
 use App\Http\Controllers\Web\VisitaController;
 use Illuminate\Support\Facades\Route;
 
-// Portada de un libro: pública para que la app móvil la muestre (solo la imagen).
-Route::get('portadas/{producto}', [ProductoController::class, 'portada'])->name('productos.portada');
-
 // La raíz lleva al acceso del portal CRM; si ya hay sesión, el middleware "guest" envía al dashboard.
 Route::redirect('/', '/login');
 

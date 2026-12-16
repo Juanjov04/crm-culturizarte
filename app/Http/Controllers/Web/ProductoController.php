@@ -9,8 +9,6 @@ use App\Models\Producto;
 use App\Support\PortadaLibro;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Illuminate\View\View;
 
 /**
@@ -72,19 +70,6 @@ class ProductoController extends Controller
         return redirect()
             ->route('productos.index')
             ->with('status', "Texto «{$producto->titulo}» actualizado.");
-    }
-
-    /**
-     * Imagen de la portada. Es pública (no requiere sesión) para que la app
-     * móvil la muestre; solo contiene la foto del libro.
-     */
-    public function portada(Producto $producto): BinaryFileResponse
-    {
-        abort_unless($producto->portada && Storage::disk('local')->exists($producto->portada), 404);
-
-        return response()->file(Storage::disk('local')->path($producto->portada), [
-            'Cache-Control' => 'public, max-age=604800',
-        ]);
     }
 
     /** Datos validados, con la foto nueva guardada o la anterior quitada. */

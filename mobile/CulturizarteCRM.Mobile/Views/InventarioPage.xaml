@@ -25,7 +25,7 @@
                             <Border WidthRequest="68" HeightRequest="90" StrokeShape="RoundRectangle 8" StrokeThickness="0"
                                     BackgroundColor="#F1F5F9" VerticalOptions="Start">
                                 <Grid>
-                                    <Image Source="{Binding PortadaUrl}" Aspect="AspectFill" IsVisible="{Binding TienePortada}" />
+                                    <Image Source="{Binding PortadaLocal}" Aspect="AspectFill" IsVisible="{Binding MostrarPortada}" />
                                     <Label Text="Sin foto" FontSize="10" TextColor="#94A3B8" HorizontalOptions="Center"
                                            VerticalOptions="Center" IsVisible="{Binding SinPortada}" />
                                 </Grid>

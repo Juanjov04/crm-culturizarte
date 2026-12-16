@@ -11,12 +11,21 @@ namespace CulturizarteCRM.Mobile.Views;
 public partial class InventarioPage : ContentPage
 {
     private readonly SincronizacionService _sync;
+    private readonly PortadasService _portadas;
     private List<Producto> _productos = new();
+    private CancellationTokenSource? _descargas;
 
-    public InventarioPage(SincronizacionService sync)
+    public InventarioPage(SincronizacionService sync, PortadasService portadas)
     {
         InitializeComponent();
         _sync = sync;
+        _portadas = portadas;
+    }
+
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        _descargas?.Cancel();
     }
 
     protected override async void OnAppearing()
@@ -47,6 +56,11 @@ public partial class InventarioPage : ContentPage
                 ? "Aún no hay inventario guardado en el teléfono. Conéctate a internet para descargarlo."
                 : "No hay textos que coincidan.";
             Filtrar();
+
+            // Las fotos se muestran apenas están guardadas en el teléfono.
+            _descargas?.Cancel();
+            _descargas = new CancellationTokenSource();
+            _ = _portadas.CargarAsync(_productos, _descargas.Token);
         }
         catch (Exception ex)
         {

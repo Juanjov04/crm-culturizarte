@@ -15,7 +15,7 @@ class PortadasTest extends CrmTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Storage::fake('local');
+        Storage::fake('publico');
     }
 
     private function datosProducto(array $extra = []): array
@@ -42,14 +42,14 @@ class PortadasTest extends CrmTestCase
 
         $producto = Producto::where('codigo_isbn', '978-PORTADA-1')->firstOrFail();
         $this->assertNotNull($producto->portada);
-        Storage::disk('local')->assertExists($producto->portada);
+        Storage::disk('publico')->assertExists($producto->portada);
 
-        [$ancho, $alto] = getimagesizefromstring(Storage::disk('local')->get($producto->portada));
+        [$ancho, $alto] = getimagesizefromstring(Storage::disk('publico')->get($producto->portada));
         $this->assertSame([600, 800], [$ancho, $alto]);
 
-        // La imagen se sirve sin sesión (la app la muestra directamente).
-        auth()->logout();
-        $this->get($producto->portada_url)->assertOk();
+        // Es un archivo estático en public/portadas: se sirve sin sesión ni consultas.
+        $this->assertSame(url($producto->portada), $producto->portada_url);
+        $this->assertStringStartsWith('portadas/', $producto->portada);
     }
 
     public function test_cambiar_y_quitar_la_foto_borra_la_anterior(): void
@@ -69,7 +69,7 @@ class PortadasTest extends CrmTestCase
         ]));
         $segunda = $producto->fresh()->portada;
         $this->assertNotSame($primera, $segunda);
-        Storage::disk('local')->assertMissing($primera);
+        Storage::disk('publico')->assertMissing($primera);
 
         // Editar sin enviar foto conserva la actual.
         $this->put(route('productos.update', $producto), $this->datosProducto(['codigo_isbn' => $producto->codigo_isbn]));
@@ -79,8 +79,7 @@ class PortadasTest extends CrmTestCase
             'codigo_isbn' => $producto->codigo_isbn, 'quitar_portada' => '1',
         ]));
         $this->assertNull($producto->fresh()->portada);
-        Storage::disk('local')->assertMissing($segunda);
-        $this->get(route('productos.portada', $producto))->assertNotFound();
+        Storage::disk('publico')->assertMissing($segunda);
     }
 
     public function test_solo_acepta_imagenes(): void
@@ -116,12 +115,12 @@ class PortadasTest extends CrmTestCase
     {
         $conFoto = $this->producto(['portada' => 'portadas/prueba.jpg']);
         $this->producto();
-        Storage::disk('local')->put('portadas/prueba.jpg', 'x');
+        Storage::disk('publico')->put('portadas/prueba.jpg', 'x');
         Sanctum::actingAs($this->usuarioConRol('Asesor'));
 
         $productos = collect($this->getJson('/api/v1/inventario')->assertOk()->json('data'))->keyBy('id');
 
-        $this->assertStringContainsString("/portadas/{$conFoto->id}", $productos[$conFoto->id]['portada_url']);
+        $this->assertSame(url('portadas/prueba.jpg'), $productos[$conFoto->id]['portada_url']);
         $this->assertNull($productos->firstWhere('id', '!=', $conFoto->id)['portada_url']);
     }
 }

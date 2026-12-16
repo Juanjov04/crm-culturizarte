@@ -97,7 +97,7 @@ Usuarios de demostración (contraseña `password`): `admin@culturizarte.test`, `
    php artisan migrate --force
    php artisan config:cache && php artisan route:cache && php artisan view:cache
    ```
-3. Asegurarse de que `storage/` y `bootstrap/cache/` tengan permisos de escritura.
+3. Asegurarse de que `storage/`, `bootstrap/cache/` y `public/portadas/` tengan permisos de escritura. `public/portadas/` guarda las fotos de las portadas (no se sube a Git): incluirla en las copias de seguridad.
 4. Crear los usuarios reales y borrar o convertir las cuentas de demostración (sección 2.3).
 5. Importar el kardex real (sección 4).
 6. Revisar las librerías con `composer audit` y `npm audit`; actualizar con `composer update` si hay avisos.

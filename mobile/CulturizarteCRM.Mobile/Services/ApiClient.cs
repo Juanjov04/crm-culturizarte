@@ -106,43 +106,73 @@ public class ApiClient
             visitas = visitasJson.Select(j => JsonSerializer.Deserialize<JsonElement>(j)).ToList(),
         });
 
+    private const int Intentos = 3;
+
+    /// <summary>
+    /// Envía la petición y lee la respuesta. Si la conexión se corta o la respuesta
+    /// llega incompleta, reintenta (las visitas llevan uuid_offline, así que reenviar
+    /// no las duplica). Nunca deja que un error de red o de formato cierre la app.
+    /// </summary>
     private async Task<T> EnviarAsync<T>(HttpMethod metodo, string ruta, object? cuerpo, bool conToken = true)
     {
-        using var request = new HttpRequestMessage(metodo, new Uri(new Uri(UrlBase), ruta));
-        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        var token = conToken ? await SecureStorage.GetAsync(ClaveToken) : null;
 
-        if (conToken)
+        for (var intento = 1; ; intento++)
         {
-            var token = await SecureStorage.GetAsync(ClaveToken);
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        }
+            using var request = new HttpRequestMessage(metodo, new Uri(new Uri(UrlBase), ruta));
+            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            if (conToken)
+            {
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            }
+            if (cuerpo is not null)
+            {
+                request.Content = JsonContent.Create(cuerpo, options: Json);
+            }
 
-        if (cuerpo is not null)
-        {
-            request.Content = JsonContent.Create(cuerpo, options: Json);
-        }
+            string texto;
+            HttpResponseMessage response;
+            try
+            {
+                response = await _http.SendAsync(request);
+                texto = await response.Content.ReadAsStringAsync();
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException)
+            {
+                if (intento < Intentos)
+                {
+                    await Task.Delay(400 * intento);
+                    continue;
+                }
+                throw new ApiException("No se pudo conectar con el servidor. Revisa tu conexión a internet.");
+            }
 
-        HttpResponseMessage response;
-        try
-        {
-            response = await _http.SendAsync(request);
-        }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
-        {
-            throw new ApiException("No se pudo conectar con el servidor. Revisa tu conexión a internet.");
-        }
+            using (response)
+            {
+                if (!response.IsSuccessStatusCode)
+                {
+                    throw new ApiException(LeerMensajeDeError(response.StatusCode, texto), response.StatusCode);
+                }
 
-        var texto = await response.Content.ReadAsStringAsync();
-
-        if (!response.IsSuccessStatusCode)
-        {
-            throw new ApiException(LeerMensajeDeError(response.StatusCode, texto), response.StatusCode);
+                try
+                {
+                    var resultado = JsonSerializer.Deserialize<ApiResponse<T>>(texto, Json);
+                    return resultado is not null && resultado.Data is not null
+                        ? resultado.Data
+                        : default!;
+                }
+                catch (JsonException)
+                {
+                    // Respuesta cortada a mitad de camino: se vuelve a pedir.
+                    if (intento < Intentos)
+                    {
+                        await Task.Delay(400 * intento);
+                        continue;
+                    }
+                    throw new ApiException("La respuesta del servidor llegó incompleta. Inténtalo de nuevo.");
+                }
+            }
         }
-
-        var resultado = JsonSerializer.Deserialize<ApiResponse<T>>(texto, Json);
-        return resultado is not null && resultado.Data is not null
-            ? resultado.Data
-            : default!;
     }
 
     private static string LeerMensajeDeError(HttpStatusCode status, string texto)
