@@ -100,8 +100,9 @@ Usuarios de demostración (contraseña `password`): `admin@culturizarte.test`, `
 3. Asegurarse de que `storage/`, `bootstrap/cache/` y `public/portadas/` tengan permisos de escritura. `public/portadas/` guarda las fotos de las portadas (no se sube a Git): incluirla en las copias de seguridad.
 4. Crear los usuarios reales y borrar o convertir las cuentas de demostración (sección 2.3).
 5. Importar el kardex real (sección 4).
-6. Revisar las librerías con `composer audit` y `npm audit`; actualizar con `composer update` si hay avisos.
-7. Compilar la app móvil apuntando a la URL `https://` del servidor (sección 3).
+6. Programar `php artisan schedule:run` cada minuto (cron del servidor o servicio *cron* del hosting): borra a diario los accesos de la app vencidos y los enlaces de recuperación caducados.
+7. Revisar las librerías con `composer audit` y `npm audit`; actualizar con `composer update` si hay avisos.
+8. Compilar la app móvil apuntando a la URL `https://` del servidor (sección 3).
 
 ### 2.3 Cuentas de usuario
 
