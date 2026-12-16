@@ -9,24 +9,15 @@ jobs:
   pruebas-y-migraciones:
     runs-on: ubuntu-latest
     
-    # Crea una base de datos PostgreSQL temporal solo para que GitHub haga las pruebas
-    services:
-      postgres:
-        image: postgres:15
-        env:
-          POSTGRES_DB: testing_db
-          POSTGRES_USER: root
-          POSTGRES_PASSWORD: root
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
     steps:
     - uses: actions/checkout@v3
+
+    # PostgreSQL ya viene instalado en el runner de GitHub: no depende de Docker Hub.
+    - name: Iniciar PostgreSQL del runner
+      run: |
+        sudo systemctl start postgresql.service
+        sudo -u postgres psql -c "CREATE USER root WITH SUPERUSER PASSWORD 'root';"
+        sudo -u postgres createdb -O root testing_db
 
     - name: Configurar entorno PHP
       uses: shivammathur/setup-php@v2
@@ -92,20 +83,6 @@ jobs:
   pruebas-mysql:
     runs-on: ubuntu-latest
 
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_DATABASE: testing_db
-          MYSQL_ROOT_PASSWORD: root
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd "mysqladmin ping -proot"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 10
-
     env:
       DB_CONNECTION: mysql
       DB_URL: ""
@@ -117,6 +94,13 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+
+    # MySQL 8 ya viene instalado en el runner de GitHub (usuario root / root).
+    - name: Iniciar MySQL del runner
+      run: |
+        sudo systemctl start mysql.service
+        mysql -uroot -proot -e "CREATE DATABASE testing_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+
 
     - name: Configurar entorno PHP
       uses: shivammathur/setup-php@v2
