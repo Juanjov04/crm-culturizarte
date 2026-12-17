@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using CulturizarteCRM.Mobile.Models;
 
 namespace CulturizarteCRM.Mobile.Services;
@@ -69,7 +69,7 @@ public class PortadasService
                     _fallidas.TryRemove(url, out _);
                     return archivo;
                 }
-                catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException && !cancelar.IsCancellationRequested)
+                catch (Exception ex) when (ApiClient.EsErrorDeRed(ex) && !cancelar.IsCancellationRequested)
                 {
                     await Task.Delay(500 * intento, cancelar);
                 }

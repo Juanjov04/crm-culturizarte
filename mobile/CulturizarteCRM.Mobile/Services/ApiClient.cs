@@ -137,7 +137,7 @@ public class ApiClient
                 response = await _http.SendAsync(request);
                 texto = await response.Content.ReadAsStringAsync();
             }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException)
+            catch (Exception ex) when (EsErrorDeRed(ex))
             {
                 if (intento < Intentos)
                 {
@@ -174,6 +174,21 @@ public class ApiClient
             }
         }
     }
+
+    /// <summary>
+    /// En Android, una conexión que se corta a mitad de la petición no siempre llega como
+    /// HttpRequestException: también puede ser WebException ("Software caused connection abort"),
+    /// SocketException o una excepción de Java. Todas se tratan como "sin conexión".
+    /// </summary>
+    internal static bool EsErrorDeRed(Exception ex) => ex is HttpRequestException
+        or TaskCanceledException
+        or IOException
+        or System.Net.WebException
+        or System.Net.Sockets.SocketException
+#if ANDROID
+        or Java.Lang.Throwable
+#endif
+        || (ex.InnerException is not null && EsErrorDeRed(ex.InnerException));
 
     private static string LeerMensajeDeError(HttpStatusCode status, string texto)
     {
